@@ -1,0 +1,6 @@
+modLoader="javafml"
+loaderVersion="*"
+license="MIT"
+[[mods]]
+modId="lootr_snapshot_test"
+version="1.0.0"
