@@ -2,9 +2,10 @@ package noobanidus.mods.lootr.common.client.gui.components.toasts;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -55,7 +56,7 @@ public class LootrToast implements Toast {
   @Override
   public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long fullyVisibleForMs) {
     int height = this.height();
-    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), height);
+    graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), height);
     this.toast.extractRenderState(graphics, 6, 6);
     int textHeight = this.lines.size() * 11;
     int textTop = 7 + (this.contentHeight() - textHeight) / 2;
@@ -76,7 +77,7 @@ public class LootrToast implements Toast {
     }
 
     public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y) {
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, 20, 20);
+      graphics.blitSprite(GuiPipeline.TEXTURED, this.sprite, x, y, 20, 20);
     }
   }
 }

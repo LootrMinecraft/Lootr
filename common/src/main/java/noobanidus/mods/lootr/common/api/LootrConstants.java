@@ -7,9 +7,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
@@ -110,7 +110,7 @@ public final class LootrConstants {
     public static final BlockBehaviour.Properties BARREL = BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL)
         .strength(2.5f).setId(LootrBlockIds.BARREL);
     public static final BlockBehaviour.Properties TROPHY = BlockBehaviour.Properties.of().strength(15f)
-        .sound(SoundType.METAL).noOcclusion().lightLevel((o) -> 15).setId(LootrBlockIds.TROPHY);
+        .sound(BlockSoundSets.METAL).noOcclusion().lightLevel((o) -> 15).setId(LootrBlockIds.TROPHY);
     public static final BlockBehaviour.Properties SHULKER_BOX = BlockBehaviour.Properties.of().strength(2.5f)
         .dynamicShape().noOcclusion().forceSolidOn().pushReaction(PushReaction.POPPED).isSuffocating(posPredicate)
         .isViewBlocking(posArgumentPredicate).setId(LootrBlockIds.SHULKER_BOX);
@@ -119,7 +119,7 @@ public final class LootrConstants {
     public static final BlockBehaviour.Properties SUSPICIOUS_GRAVEL = BlockBehaviour.Properties.ofFullCopy(Blocks.SUSPICIOUS_GRAVEL)
         .strength(2.5f).setId(LootrBlockIds.SUSPICIOUS_GRAVEL);
     public static final BlockBehaviour.Properties DECORATED_POT = BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATED_POT)
-        .strength(1.5f).sound(SoundType.DECORATED_POT).setId(LootrBlockIds.DECORATED_POT);
+        .strength(1.5f).sound(BlockSoundSets.DECORATED_POT).setId(LootrBlockIds.DECORATED_POT);
     public static final BlockBehaviour.Properties COPPER_CHEST = BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_CHEST.waxed()
         .unaffected()).strength(2.5f).setId(LootrBlockIds.COPPER_CHEST);
     public static final BlockBehaviour.Properties WEATHERED_COPPER_CHEST = BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_CHEST.waxed()

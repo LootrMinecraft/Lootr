@@ -12,14 +12,14 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
@@ -67,7 +68,6 @@ import noobanidus.mods.lootr.common.block.entity.BlockEntityTicker;
 import noobanidus.mods.lootr.common.data.DataStorage;
 import noobanidus.mods.lootr.common.data.LootrInventory;
 import noobanidus.mods.lootr.common.data.LootrInventoryStore;
-import noobanidus.mods.lootr.common.entity.LootrChestMinecartEntity;
 import noobanidus.mods.lootr.common.impl.IChunkMapGetChunks;
 import noobanidus.mods.lootr.common.impl.LootrServiceRegistry;
 import noobanidus.mods.lootr.common.mixin.accessor.AccessorMixinMinecraftServer;
@@ -178,12 +178,11 @@ public class CommandLootr {
         .requires(p -> p.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))));
   }
 
-  private static final SuggestionProvider<CommandSourceStack> LOOT_TABLES = SuggestionProviders.register(LootrAPI.rl("loot_tables"), (context, builder) -> SharedSuggestionProvider.suggestResource(
-      getTables().stream().map(ResourceKey::identifier),
-      builder));
+  private static final SuggestionProvider<CommandSourceStack> LOOT_TABLES = SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(getTables().stream()
+      .map(ResourceKey::identifier), builder));
 
-  private static RequiredArgumentBuilder<CommandSourceStack, ResourceKey<LootTable>> suggestTables() {
-    return Commands.argument("table", ResourceKeyArgument.key(Registries.LOOT_TABLE)).suggests(LOOT_TABLES);
+  private static RequiredArgumentBuilder<CommandSourceStack, Identifier> suggestTables() {
+    return Commands.argument("table", IdentifierArgument.id()).suggests(LOOT_TABLES);
   }
 
   public static LiteralArgumentBuilder<CommandSourceStack> builder(LiteralArgumentBuilder<CommandSourceStack> builder) {
@@ -198,8 +197,7 @@ public class CommandLootr {
         createBlock(c.getSource(), extension.getBlock(), null);
         return 1;
       }).then(suggestTables().executes(c -> {
-        createBlock(c.getSource(), extension.getBlock(), ResourceArgument.getResource(c, "table", Registries.LOOT_TABLE)
-            .key());
+        createBlock(c.getSource(), extension.getBlock(), ResourceKey.create(Registries.LOOT_TABLE, IdentifierArgument.getId(c, "table")));
         return 1;
       })));
     }
@@ -425,7 +423,7 @@ public class CommandLootr {
               BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "target");
               ServerLevel level = c.getSource().getLevel();
               Consumer<String> consumer = message -> c.getSource().sendSuccess(() -> Component.literal(message), true);
-              if (convertToCustom(pos, level, consumer, c.getSource().registryAccess())) {
+              if (convertToCustom(pos, level, consumer, c.getSource().getServer().registryAccess())) {
                 return 1;
               }
 
@@ -460,7 +458,7 @@ public class CommandLootr {
               continue;
             }
             for (BlockPos pos : convertableBlocks) {
-              convertToCustom(pos, level, consumer, context.getSource().registryAccess());
+              convertToCustom(pos, level, consumer, context.getSource().getServer().registryAccess());
             }
           }
 

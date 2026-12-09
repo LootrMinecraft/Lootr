@@ -113,7 +113,7 @@ public final class CustomConvertJob {
           continue;
         }
 
-        changed += convertAt(bePos, level, reporter, src.registryAccess());
+        changed += convertAt(bePos, level, reporter, src.holderLookups());
       }
 
       return changed;

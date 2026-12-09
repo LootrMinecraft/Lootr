@@ -2,6 +2,7 @@ package noobanidus.mods.lootr.common.block.entity;
 
 import com.google.auto.service.AutoService;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -161,7 +162,7 @@ public class LootrChestBlockEntity extends ChestBlockEntity implements ILootrBlo
 
   @Override
   @NotNull
-  public CompoundTag getUpdateTag(HolderLookup.@NonNull Provider provider) {
+  public CompoundTag getUpdateTag(HolderGetter.@NonNull Provider provider) {
     CompoundTag result = super.getUpdateTag(provider);
     result.merge(this.simpleLootrInstance.fillUpdateTag(provider, level != null && level.isClientSide(), this));
     return result;

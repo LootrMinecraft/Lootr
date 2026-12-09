@@ -1,10 +1,7 @@
 package noobanidus.mods.lootr.common.block.entity;
 
 import com.google.auto.service.AutoService;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -288,7 +285,7 @@ public class LootrShulkerBoxBlockEntity extends RandomizableContainerBlockEntity
 
   @Override
   @NotNull
-  public CompoundTag getUpdateTag(HolderLookup.@NonNull Provider provider) {
+  public CompoundTag getUpdateTag(HolderGetter.@NonNull Provider provider) {
     CompoundTag result = super.getUpdateTag(provider);
     result.merge(this.simpleLootrInstance.fillUpdateTag(provider, level != null && level.isClientSide(), this));
     return result;

@@ -2,6 +2,7 @@ package noobanidus.mods.lootr.common.api.helper;
 
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
@@ -165,7 +166,7 @@ public class SimpleLootrInstance {
     output.putBoolean(NBTConstants.CLIENT_REFRESHING, isClientRefreshing);
   }
 
-  public CompoundTag fillUpdateTag(HolderLookup.Provider provider, boolean isClientSide, BlockEntity parent) {
+  public CompoundTag fillUpdateTag(HolderGetter.Provider provider, boolean isClientSide, BlockEntity parent) {
     try (ProblemReporter.ScopedCollector p = new ProblemReporter.ScopedCollector(LootrAPI.LOG)) {
       ProblemReporter p2 = p.forChild(parent.problemPath());
       TagValueOutput output = TagValueOutput.createWithContext(p2, provider);

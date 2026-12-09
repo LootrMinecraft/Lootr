@@ -1,10 +1,7 @@
 package noobanidus.mods.lootr.common.block.entity;
 
 import com.google.auto.service.AutoService;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -89,7 +86,7 @@ public class LootrDecoratedPotBlockEntity extends BlockEntity implements Randomi
   }
 
   @Override
-  public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider provider) {
+  public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider provider) {
     CompoundTag compoundTag = super.getUpdateTag(provider);
     compoundTag.merge(this.saveCustomOnly(provider));
     compoundTag.merge(this.lootrInstance.fillUpdateTag(provider, level != null && level.isClientSide(), this));

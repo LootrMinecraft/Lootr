@@ -55,7 +55,7 @@ public class LootrTrappedChestBlock extends ChestBlock {
 
   @Override
   public int getSignal(@NonNull BlockState pBlockState, @NonNull BlockGetter pBlockAccess, @NonNull BlockPos pPos, @NonNull Direction pSide) {
-    return Mth.clamp(LootrChestBlockEntity.getOpenCount(pBlockAccess, pPos), 0, 15);
+    return Math.clamp(LootrChestBlockEntity.getOpenCount(pBlockAccess, pPos), 0, 15);
   }
 
   @Override

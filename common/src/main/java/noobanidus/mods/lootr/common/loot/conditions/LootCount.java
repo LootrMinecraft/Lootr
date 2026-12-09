@@ -10,12 +10,14 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.data.blockentity.ILootrBlockEntity;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.BiPredicate;
@@ -64,6 +66,17 @@ public record LootCount(List<Operation> operations) implements LootItemCondition
   @Override
   public @NonNull MapCodec<? extends LootItemCondition> codec() {
     return CODEC;
+  }
+
+  @Override
+  public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+    // TODO:
+    return null;
+  }
+
+  @Override
+  public void validate(ValidationContext context) {
+    // TODO:
   }
 
   public enum Operand implements BiPredicate<Integer, Integer>, StringRepresentable {

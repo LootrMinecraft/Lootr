@@ -24,7 +24,7 @@ dependencies {
     //runtimeOnly "dev.thomasglasser.sherdsapi:sherdsapi-neoforge-${sherds_minecraft_version}:${sherdsapi_version}"
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixin_extras_version}"))
     implementation("io.github.llamalad7:mixinextras-neoforge:${rootProject.mixin_extras_version}")
-    compileOnly "maven.modrinth:jade:${rootProject.jade_neoforge_version}+neoforge"
+    //compileOnly "maven.modrinth:jade:${rootProject.jade_neoforge_version}+neoforge"
     //runtimeOnly "maven.modrinth:jade:${rootProject.jade_version}+neoforge"
     jarJar(implementation "com.teamresourceful.resourcefulconfig:resourcefulconfig-neoforge-26.3:${rootProject.resourceful_config_version}")
 

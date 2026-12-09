@@ -69,7 +69,7 @@ public class ClientHooks {
     if (player == mc.player) {
       BlockState state = mc.level.getBlockState(pos);
       state.getBlock().spawnDestroyByEntityParticles(mc.level, player, pos, state);
-      mc.level.playSound(null, pos, SoundEvents.DECORATED_POT_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+      mc.level.playSound(null, pos, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 1.0F, 1.0F);
     } else {
       if (mc.level.getBlockEntity(pos) instanceof ILootrBlockEntity ibe) {
         if (ibe.hasClientOpened(mc.player)) {

@@ -275,7 +275,7 @@ public class LootrBrushableBlockEntity extends BlockEntity implements ILootrBloc
 
   @SuppressWarnings("deprecation")
   @Override
-  public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider provider) {
+  public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider provider) {
     CompoundTag compoundTag = super.getUpdateTag(provider);
     compoundTag.storeNullable(NBTConstants.HIT_DIRECTION, Direction.LEGACY_ID_CODEC, this.hitDirection);
 
