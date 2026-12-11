@@ -4,18 +4,14 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.services.response.NameAndId;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.suggestions.SuggestionContext;
@@ -35,6 +31,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -175,7 +172,7 @@ public class CommandLootr {
 
   public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
     dispatcher.register(builder(Commands.literal("lootr")
-        .requires(p -> p.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))));
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))));
   }
 
   private static final SuggestionProvider<CommandSourceStack> LOOT_TABLES = SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(getTables().stream()
@@ -215,8 +212,8 @@ public class CommandLootr {
     builder.then(Commands.literal("clear").executes(c -> {
       c.getSource().sendSuccess(() -> Component.literal("Must provide player name."), true);
       return 1;
-    }).then(Commands.argument("profile", StringArgumentType.string()).executes(c -> {
-      String playerName = StringArgumentType.getString(c, "profile");
+    }).then(Commands.argument("profile", StringArgument.string()).executes(c -> {
+      String playerName = StringArgument.getString(c, "profile");
       Optional<NameAndId> opt_profile = c.getSource().getServer().services().profileRepository()
           .findProfileByName(playerName);
       if (opt_profile.isEmpty()) {
@@ -233,7 +230,7 @@ public class CommandLootr {
       c.getSource().sendSuccess(() -> Component.literal("Must provide player name."), true);
       return 1;
     }).executes(c -> {
-      String playerName = StringArgumentType.getString(c, "profile");
+      String playerName = StringArgument.getString(c, "profile");
       Optional<NameAndId> opt_profile = c.getSource().getServer().services().profileRepository()
           .findProfileByName(playerName);
       if (opt_profile.isEmpty()) {
@@ -279,8 +276,8 @@ public class CommandLootr {
     builder.then(Commands.literal("open_as_uuid").executes(c -> {
       c.getSource().sendSuccess(() -> Component.literal("Must provide player UUID."), true);
       return 1;
-    }).then(Commands.argument("uuid", StringArgumentType.string()).executes(c -> {
-      String uuid = StringArgumentType.getString(c, "uuid");
+    }).then(Commands.argument("uuid", StringArgument.string()).executes(c -> {
+      String uuid = StringArgument.getString(c, "uuid");
       UUID id;
       try {
         id = UUID.fromString(uuid);
@@ -496,10 +493,10 @@ public class CommandLootr {
           return 1;
         }));
     builder.then(Commands.literal("force_radius")
-        .then(Commands.argument("radius", IntegerArgumentType.integer(1)).executes(c -> {
+        .then(Commands.argument("radius", IntegerArgument.integer(1)).executes(c -> {
           int radius;
           try {
-            radius = IntegerArgumentType.getInteger(c, "radius");
+            radius = IntegerArgument.getInteger(c, "radius");
           } catch (NumberFormatException e) {
             c.getSource()
                 .sendFailure(Component.literal("Radius must be an integer."));
