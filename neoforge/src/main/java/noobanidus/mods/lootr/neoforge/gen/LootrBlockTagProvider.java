@@ -27,9 +27,9 @@ public class LootrBlockTagProvider extends BlockTagsProvider {
     tag(BlockTags.MINEABLE_WITH_AXE).add(LootrConstants.LootrBlockIds.CHEST, LootrConstants.LootrBlockIds.TRAPPED_CHEST, LootrConstants.LootrBlockIds.BARREL);
     tag(BlockTags.MINEABLE_WITH_SHOVEL).add(LootrConstants.LootrBlockIds.SUSPICIOUS_SAND, LootrConstants.LootrBlockIds.SUSPICIOUS_GRAVEL);
     tag(BlockTags.GUARDED_BY_PIGLINS).add(LootrConstants.LootrBlockIds.CHEST, LootrConstants.LootrBlockIds.TRAPPED_CHEST, LootrConstants.LootrBlockIds.BARREL);
-    tag(Tags.Blocks.CHESTS_WOODEN).add(LootrConstants.LootrBlockIds.CHEST);
-    tag(Tags.Blocks.CHESTS_TRAPPED).add(LootrConstants.LootrBlockIds.TRAPPED_CHEST);
-    tag(Tags.Blocks.BARRELS).add(LootrConstants.LootrBlockIds.BARREL);
+    tag(Tags.BlockItems.CHESTS_WOODEN.block()).add(LootrConstants.LootrBlockIds.CHEST);
+    tag(Tags.BlockItems.CHESTS_TRAPPED.block()).add(LootrConstants.LootrBlockIds.TRAPPED_CHEST);
+    tag(Tags.BlockItems.BARRELS.block()).add(LootrConstants.LootrBlockIds.BARREL);
     //noinspection unchecked
     tag(LootrTags.Blocks.NON_BLOCKING).addTags(LootrTags.Blocks.SANDS, LootrTags.Blocks.GRAVELS); //.add(Blocks.SPAWNER);
 
@@ -66,10 +66,10 @@ public class LootrBlockTagProvider extends BlockTagsProvider {
     //noinspection unchecked
     tag(LootrTags.Blocks.CONTAINERS).addTags(LootrTags.Blocks.BARRELS, LootrTags.Blocks.CHESTS, LootrTags.Blocks.TRAPPED_CHESTS, LootrTags.Blocks.SHULKERS, LootrTags.Blocks.SANDS, LootrTags.Blocks.GRAVELS, LootrTags.Blocks.POTS, LootrTags.Blocks.COPPER_CHESTS, LootrTags.Blocks.WEATHERED_COPPER_CHESTS, LootrTags.Blocks.OXIDIZED_COPPER_CHESTS, LootrTags.Blocks.EXPOSED_COPPER_CHESTS);
 
-    tag(LootrTags.Blocks.CONVERT_BARRELS).add(BlockItemIds.BARREL.block()).addTag(Tags.Blocks.BARRELS);
-    tag(LootrTags.Blocks.CONVERT_CHESTS).add(BlockItemIds.CHEST.block()).addTag(Tags.Blocks.CHESTS_WOODEN);
+    tag(LootrTags.Blocks.CONVERT_BARRELS).add(BlockItemIds.BARREL.block()).addTag(Tags.BlockItems.BARRELS.block());
+    tag(LootrTags.Blocks.CONVERT_CHESTS).add(BlockItemIds.CHEST.block()).addTag(Tags.BlockItems.CHESTS_WOODEN.block());
     tag(LootrTags.Blocks.CONVERT_TRAPPED_CHESTS).add(BlockItemIds.TRAPPED_CHEST.block())
-        .addTag(Tags.Blocks.CHESTS_TRAPPED);
+        .addTag(Tags.BlockItems.CHESTS_TRAPPED.block());
     tag(LootrTags.Blocks.CONVERT_SHULKERS).add(BlockItemIds.SHULKER_BOX.block());
     tag(LootrTags.Blocks.CONVERT_SANDS).add(BlockItemIds.SUSPICIOUS_SAND.block());
     tag(LootrTags.Blocks.CONVERT_GRAVELS).add(BlockItemIds.SUSPICIOUS_GRAVEL.block());

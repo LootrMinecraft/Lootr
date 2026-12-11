@@ -7,11 +7,14 @@ import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateMo
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.client.block.LootrBrushableBlockRenderer;
 import noobanidus.mods.lootr.common.client.block.LootrChestBlockRenderer;
@@ -38,29 +41,33 @@ public class LootrClient implements ClientModInitializer {
   public void onInitializeClient() {
     LootrClientNetworkingInit.register();
 
-    BlockEntityRenderers.register(ModBlockEntities.CHEST, LootrChestBlockRenderer::new);
-    BlockEntityRenderers.register(ModBlockEntities.TRAPPED_CHEST, LootrChestBlockRenderer::new);
-    BlockEntityRenderers.register(ModBlockEntities.SHULKER_BOX, LootrShulkerBoxRenderer::new);
-    BlockEntityRenderers.register(ModBlockEntities.BRUSHABLE_BLOCK, LootrBrushableBlockRenderer::new);
-    BlockEntityRenderers.register(ModBlockEntities.DECORATED_POT, LootrDecoratedPotRenderer::new);
+    var registry = (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
 
-    SpecialModelRenderers.ID_MAPPER.put(LootrAPI.rl("chest"), LootrChestSpecialRenderer.Unbaked.MAP_CODEC);
-    SpecialModelRenderers.ID_MAPPER.put(LootrAPI.rl("shulker_box"), LootrShulkerSpecialRenderer.Unbaked.MAP_CODEC);
-    SpecialModelRenderers.ID_MAPPER.put(LootrAPI.rl("decorated_pot"), LootrDecoratedPotSpecialRenderer.Unbaked.MAP_CODEC);
+    BlockEntityRenderers.register(registry, ModBlockEntities.CHEST, LootrChestBlockRenderer::new);
+    BlockEntityRenderers.register(registry, ModBlockEntities.TRAPPED_CHEST, LootrChestBlockRenderer::new);
+    BlockEntityRenderers.register(registry, ModBlockEntities.SHULKER_BOX, LootrShulkerBoxRenderer::new);
+    BlockEntityRenderers.register(registry, ModBlockEntities.BRUSHABLE_BLOCK, LootrBrushableBlockRenderer::new);
+    BlockEntityRenderers.register(registry, ModBlockEntities.DECORATED_POT, LootrDecoratedPotRenderer::new);
+
+    Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, LootrAPI.rl("chest"), LootrChestSpecialRenderer.Unbaked.MAP_CODEC);
+    Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, LootrAPI.rl("shulker_box"), LootrShulkerSpecialRenderer.Unbaked.MAP_CODEC);
+    Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, LootrAPI.rl("decorated_pot"), LootrDecoratedPotSpecialRenderer.Unbaked.MAP_CODEC);
 
     // TODO: Check these
     CustomUnbakedBlockStateModel.register(UnbakedCustomModel.IDENTIFIER, UnbakedCustomModel.CODEC);
     CustomUnbakedBlockStateModel.register(UnbakedBrushableModel.IDENTIFIER, UnbakedBrushableModel.CODEC);
 
-    EntityRenderers.register(ModEntities.MINECART_WITH_CHEST, (context) -> new LootrChestCartRenderer<>(context, ModelLayers.CHEST_MINECART));
-    EntityRenderers.register(ModEntities.ITEM_FRAME, LootrItemFrameRenderer::new);
+    var registry2 = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
+
+    EntityRenderers.register(registry2, ModEntities.MINECART_WITH_CHEST, (context) -> new LootrChestCartRenderer<>(context, ModelLayers.CHEST_MINECART));
+    EntityRenderers.register(registry2, ModEntities.ITEM_FRAME, LootrItemFrameRenderer::new);
 
     ModelLayerRegistry.registerModelLayer(LootrDecoratedPotRenderer.OPEN_POT_LAYER, LootrDecoratedPotRenderer::createBodyLayer);
 
     ParticleProviderRegistry.getInstance().register(ModParticles.UNOPENED_PARTICLE, UnopenedParticle.Provider::new);
     ParticleProviderRegistry.getInstance().register(ModParticles.REFRESH_PARTICLE, RefreshParticle.Provider::new);
 
-    SelectItemModelProperties.ID_MAPPER.put(SelectConfigType.IDENTIFIER, SelectConfigType.TYPE);
+    Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, SelectConfigType.IDENTIFIER, SelectConfigType.TYPE);
 
     ClientPlayConnectionEvents.DISCONNECT.register((phase, minecraft) -> {
       LootrAPI.SYNCED_CONFIG = null;
