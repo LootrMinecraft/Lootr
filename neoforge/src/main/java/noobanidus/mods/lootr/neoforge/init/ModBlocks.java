@@ -1,6 +1,7 @@
 package noobanidus.mods.lootr.neoforge.init;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BrushableBlock;
@@ -13,7 +14,7 @@ import noobanidus.mods.lootr.common.block.*;
 
 
 public class ModBlocks {
-  private static final DeferredRegister<Block> REGISTER = DeferredRegister.create(BuiltInRegistries.BLOCK, LootrAPI.MODID);
+  private static final DeferredRegister<Block> REGISTER = DeferredRegister.create(Registries.BLOCK, LootrAPI.MODID);
 
   public static final DeferredHolder<Block, LootrBarrelBlock> BARREL = REGISTER.register(LootrConstants.Identifiers.BARREL.getPath(), () -> new LootrBarrelBlock(LootrConstants.BlockProperties.BARREL));
   public static final DeferredHolder<Block, LootrChestBlock> CHEST = REGISTER.register(LootrConstants.Identifiers.CHEST.getPath(), () -> new LootrChestBlock(LootrConstants.BlockProperties.CHEST));

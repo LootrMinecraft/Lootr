@@ -1,6 +1,7 @@
 package noobanidus.mods.lootr.neoforge.init;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
@@ -12,7 +13,7 @@ import noobanidus.mods.lootr.common.entity.LootrChestMinecartEntity;
 import noobanidus.mods.lootr.common.entity.LootrItemFrame;
 
 public class ModEntities {
-  private static final DeferredRegister<EntityType<?>> REGISTER = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, LootrAPI.MODID);
+  private static final DeferredRegister<EntityType<?>> REGISTER = DeferredRegister.create(Registries.ENTITY_TYPE, LootrAPI.MODID);
 
   public static final DeferredHolder<EntityType<?>, EntityType<LootrChestMinecartEntity>> MINECART_WITH_CHEST = REGISTER.register(LootrConstants.Identifiers.MINECART_WITH_CHEST.getPath(), () -> EntityType.Builder.<LootrChestMinecartEntity>of(LootrChestMinecartEntity::new, MobCategory.MISC).sized(0.98F, 0.7F).clientTrackingRange(8).build(LootrConstants.LootrEntityIds.MINECART_WITH_CHEST_ENTITY));
 

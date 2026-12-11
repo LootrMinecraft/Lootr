@@ -1,6 +1,7 @@
 package noobanidus.mods.lootr.neoforge.init;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -12,7 +13,7 @@ import noobanidus.mods.lootr.common.api.LootrConstants;
 import noobanidus.mods.lootr.common.api.LootrRegistry;
 
 public class ModItems {
-  private static final DeferredRegister<Item> REGISTER = DeferredRegister.create(BuiltInRegistries.ITEM, LootrAPI.MODID);
+  private static final DeferredRegister<Item> REGISTER = DeferredRegister.create(Registries.ITEM, LootrAPI.MODID);
 
   public static final DeferredHolder<Item, BlockItem> CHEST = REGISTER.register(LootrConstants.Identifiers.CHEST.getPath(), () -> new BlockItem(LootrRegistry.getChestBlock(), new BlockItem.Properties().setId(LootrConstants.LootrItemIds.CHEST)
       .useBlockDescriptionPrefix()));
