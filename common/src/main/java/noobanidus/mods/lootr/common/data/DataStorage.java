@@ -54,12 +54,29 @@ public final class DataStorage {
       return null;
     }
 
-    var id = instance.getDataIdentifier();
+    var instanceData = instance.getInstance();
+    var cached = instanceData == null ? null : instanceData.getCachedStore();
+    var identifier = instance.getDataIdentifier();
+    if (cached != null && cached.matches(manager, identifier, instance.getDataId())) {
+      cached.store().update(instance);
+      return cached.store();
+    }
 
-    Section section = manager.computeIfAbsent(getSectionSavedData(id));
+    var type = getSectionSavedData(identifier);
+    var section = manager.computeIfAbsent(type);
+    var store = section.getStore(instance);
+    if (instanceData != null) {
+      instanceData.setCachedStore(new ContainerStore(type, section, instance.getDataId(), store));
+    }
+    return store;
+  }
 
-    // The section automatically updates the data
-    return section.getStore(instance);
+  @ApiStatus.Internal
+  public record ContainerStore(SavedDataType<Section> type, Section section, UUID id, LootrInventoryStore store) {
+    private boolean matches(SavedDataStorage manager, Identifier identifier, UUID id) {
+      // The game owns section replacement. Fetch the current section before reusing a store.
+      return type.id().equals(identifier) && this.id.equals(id) && manager.get(type) == section;
+    }
   }
 
   private static final Map<Identifier, SavedDataType<Section>> SECTION_SAVED_DATA = new HashMap<>();

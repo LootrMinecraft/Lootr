@@ -38,10 +38,14 @@ public class Section extends SavedData implements ILootrSection {
     if (!canContain(data)) {
       throw new IllegalArgumentException("Data with id " + data.getDataIdentifier() + " cannot be stored in section with id " + this.identifier);
     }
-    LootrInventoryStore store = this.data.get(data.getDataId());
+    UUID id = data.getDataId();
+    LootrInventoryStore store = this.data.get(id);
     if (store == null) {
-      store = new LootrInventoryStore(data);
-      this.data.put(data.getDataId(), store);
+      store = new LootrInventoryStore(data, true);
+      store.setSection(this);
+      this.data.put(id, store);
+      markSectionChanged();
+      return store;
     }
     store.setSection(this);
     store.update(data);
