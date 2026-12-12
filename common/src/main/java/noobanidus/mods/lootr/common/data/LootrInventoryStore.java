@@ -3,9 +3,12 @@ package noobanidus.mods.lootr.common.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.data.ILootrContainerInstance;
 import noobanidus.mods.lootr.common.api.data.ILootrData;
@@ -18,11 +21,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
 // TODO: Pull quite a bit of stuff up
 public class LootrInventoryStore implements ILootrInventoryStore {
+  private static final Component EMPTY_NAME = Component.empty();
+
   @SuppressWarnings("unchecked")
   public static final Codec<LootrInventoryStore> CODEC = RecordCodecBuilder.create(instance -> instance.group(
       Codec.BOOL.fieldOf("hasInventories").forGetter(LootrInventoryStore::hasInventories),
@@ -40,6 +46,7 @@ public class LootrInventoryStore implements ILootrInventoryStore {
 
   private boolean hasInventories;
   private ILootrData info;
+  private BaseLootrData metadata;
   private final Map<UUID, LootrInventory> inventories = new HashMap<>();
   private final Set<UUID> openers = new ObjectOpenHashSet<>();
   private final Set<UUID> actualOpeners = new ObjectOpenHashSet<>();
@@ -56,11 +63,13 @@ public class LootrInventoryStore implements ILootrInventoryStore {
     } else {
       this.info = BaseLootrData.copy(info);
     }
+    this.metadata = snapshotMetadata(this.info, referenceInventory(this.info));
   }
 
   private LootrInventoryStore(boolean hasInventories, ILootrData info, Map<UUID, LootrInventory> map, Set<UUID> openers, Set<UUID> actualOpeners, long decayTime, long refreshTime) {
     this.hasInventories = hasInventories;
     this.info = info;
+    this.metadata = snapshotMetadata(info, referenceInventory(info));
     this.inventories.putAll(map);
     for (var inv : this.inventories.values()) {
       inv.setLootrSavedData(this);
@@ -241,11 +250,68 @@ public class LootrInventoryStore implements ILootrInventoryStore {
 
   @Override
   public void update(ILootrData info) {
-    BaseLootrData infoCopy = BaseLootrData.copy(info);
-    if (!infoCopy.equals(this.info)) {
+    var reference = referenceInventory(info);
+    boolean changed = !matchesMetadata(metadata, info, reference);
+    this.info = info;
+    if (changed) {
+      metadata = snapshotMetadata(info, reference);
       markInstanceChanged();
-      this.info = info;
     }
+  }
+
+  private static boolean matchesMetadata(BaseLootrData previous, ILootrData current,
+                                         @Nullable NonNullList<ItemStack> reference) {
+    var table = current.getDataLootTable();
+    return previous.containerSize() == current.getDataContainerSize()
+        && Objects.equals(previous.type(), current.getDataType())
+        && Objects.equals(previous.uuid(), current.getDataId())
+        && Objects.equals(previous.identifier(), current.getDataIdentifier())
+        && Objects.equals(previous.pos(), current.getDataPos())
+        && Objects.equals(previous.dimension(), current.getDataDimension())
+        && Objects.equals(previous.table(), table)
+        && (table == null || previous.seed() == current.getDataLootSeed())
+        && Objects.equals(nameOrEmpty(previous.name()), nameOrEmpty(current.getDataDisplayName()))
+        && matchesReferenceInventory(previous.customInventory(), reference);
+  }
+
+  private static Component nameOrEmpty(@Nullable Component name) {
+    return name == null ? EMPTY_NAME : name;
+  }
+
+  private static @Nullable NonNullList<ItemStack> referenceInventory(ILootrData data) {
+    var inventory = data.getDataReferenceInventory();
+    return inventory != null && data.isDataReferenceInventory() ? inventory : null;
+  }
+
+  private static boolean matchesReferenceInventory(@Nullable NonNullList<ItemStack> previous,
+                                                    @Nullable NonNullList<ItemStack> current) {
+    if (previous == null || current == null) {
+      return previous == current;
+    }
+    if (previous.size() != current.size()) {
+      return false;
+    }
+    for (int slot = 0; slot < previous.size(); slot++) {
+      if (!ItemStack.matches(previous.get(slot), current.get(slot))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static BaseLootrData snapshotMetadata(ILootrData info, @Nullable NonNullList<ItemStack> reference) {
+    // Keep comparisons independent of the live provider and its mutable stacks.
+    NonNullList<ItemStack> inventory = null;
+    if (reference != null) {
+      inventory = NonNullList.withSize(reference.size(), ItemStack.EMPTY);
+      for (int slot = 0; slot < reference.size(); slot++) {
+        inventory.set(slot, reference.get(slot).copy());
+      }
+    }
+    var name = info.getDataDisplayName();
+    return new BaseLootrData(info.getDataType(), info.getDataId(), info.getDataIdentifier(),
+        info.getDataPos().immutable(), name == null ? null : name.copy(), info.getDataDimension(),
+        info.getDataContainerSize(), inventory, info.getDataLootTable(), info.getDataLootSeed());
   }
 
   @Override
