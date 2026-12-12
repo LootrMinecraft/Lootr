@@ -18,6 +18,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.NBTConstants;
 import noobanidus.mods.lootr.common.api.data.IKeyedData;
+import noobanidus.mods.lootr.common.data.DataStorage;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +43,8 @@ public class SimpleLootrInstance {
   protected boolean isClientRefreshing = false;
   protected boolean isClientDecaying = false;
 
+  private @Nullable DataStorage.ContainerStore cachedStore;
+
   public SimpleLootrInstance(Supplier<Set<UUID>> visualOpenersSupplier, int size) {
     this.items = NonNullList.withSize(size, ItemStack.EMPTY);
     // Note for future me: don't memoize this, that defeats the purpose.
@@ -52,6 +56,16 @@ public class SimpleLootrInstance {
   @NotNull
   public NonNullList<ItemStack> getEmptyInventory() {
     return items;
+  }
+
+  @ApiStatus.Internal
+  public @Nullable DataStorage.ContainerStore getCachedStore() {
+    return cachedStore;
+  }
+
+  @ApiStatus.Internal
+  public void setCachedStore(DataStorage.ContainerStore cachedStore) {
+    this.cachedStore = cachedStore;
   }
 
   @Deprecated
