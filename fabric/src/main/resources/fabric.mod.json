@@ -10,10 +10,10 @@
   "accessWidener": "lootr.accesswidener",
   "contact": {
     "homepage": "https://www.curseforge.com/minecraft/mc-mods/lootr-fabric",
-    "sources": "https://github.com/noobanidus/Lootr/tree/fabric-1.19.4",
-    "issues": "https://github.com/noobanidus/Lootr/issues"
+    "sources": "https://github.com/LootrMinecraft/Lootr",
+    "issues": "https://github.com/LootrMinecraft/Lootr/issues"
   },
-  "license": "MIT License",
+  "license": "ARR",
   "icon": "icon.png",
   "environment": "*",
   "entrypoints": {

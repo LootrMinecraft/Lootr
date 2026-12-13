@@ -1,6 +1,5 @@
 package noobanidus.mods.lootr.neoforge.init;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stat;
