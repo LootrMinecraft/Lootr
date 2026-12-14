@@ -244,7 +244,7 @@ public class LootrInventoryStore implements ILootrInventoryStore {
     BaseLootrData infoCopy = BaseLootrData.copy(info);
     if (!infoCopy.equals(this.info)) {
       markInstanceChanged();
-      this.info = info;
+      this.info = infoCopy;
     }
   }
 
