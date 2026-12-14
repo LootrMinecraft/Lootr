@@ -42,6 +42,7 @@ public class Section extends SavedData implements ILootrSection {
     if (store == null) {
       store = new LootrInventoryStore(data);
       this.data.put(data.getDataId(), store);
+      markSectionChanged();
     }
     store.setSection(this);
     store.update(data);
