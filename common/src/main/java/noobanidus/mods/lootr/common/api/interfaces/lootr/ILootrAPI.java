@@ -412,13 +412,12 @@ public interface ILootrAPI {
       return;
     }
 
-    var store = LootrAPI.getData(instance);
-    if (store == null) {
-      return;
-    }
-
     if (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + instance.getRandomOffset()) == 0) {
       if (LootrAPI.isAnythingDecaying() && instance.canDecay() && instance.hasBeenOpened() && (LootrAPI.shouldPerformDecayWhileTicking() || LootrAPI.shouldStartDecayWhileTicking())) {
+        var store = LootrAPI.getData(instance);
+        if (store == null) {
+          return;
+        }
         if (LootrAPI.shouldPerformDecayWhileTicking() && store.isDecayed()) {
           instance.performDecay();
           return;
@@ -434,6 +433,10 @@ public interface ILootrAPI {
         }
       }
       if (LootrAPI.isAnythingRefreshing() && instance.canRefresh() && instance.hasBeenOpened() && (LootrAPI.shouldPerformRefreshWhileTicking() || LootrAPI.shouldStartRefreshWhileTicking())) {
+        var store = LootrAPI.getData(instance);
+        if (store == null) {
+          return;
+        }
         if (LootrAPI.shouldPerformRefreshWhileTicking() && store.isRefreshed()) {
           store.performRefresh();
           instance.setClientRefreshing(false);
