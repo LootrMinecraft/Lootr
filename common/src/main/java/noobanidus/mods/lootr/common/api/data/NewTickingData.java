@@ -53,9 +53,13 @@ public class NewTickingData {
     oldData.clear();
   }
 
+  // TODO: Move these into the API
+  public static final String LOOTR_DIRECTORY = "lootr";
+  public static final String TICKING_DIRECTORY = "ticking";
+
   protected NewTickingData(TickingType type) {
     this.type = type;
-    this.prefix = "lootr/ticking/" + type.getPrefix() + "/";
+    this.prefix = String.format("%s/%s/%s/", LOOTR_DIRECTORY, TICKING_DIRECTORY, type.getPrefix());
   }
 
   public void setCompletesIn (MinecraftServer server, UUID id, long tickTime) {

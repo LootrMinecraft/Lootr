@@ -239,13 +239,18 @@ public class DataStorage {
         if (cache.startsWith("lootr/Lootr-") || cache.startsWith("lootr/lootr-")) {
           continue;
         }
+        if (cache.startsWith("lootr/ticking")) {
+          continue;
+        }
         files.add(cache);
       }
     }
 
+    Path ticking = dataPath.resolve(NewTickingData.TICKING_DIRECTORY);
+
     try (Stream<Path> paths = Files.walk(dataPath)) {
       paths.forEach(path -> {
-        if (Files.isRegularFile(path)) {
+        if (Files.isRegularFile(path) && !path.startsWith(ticking)) {
           String fileName = path.getFileName().toString();
           if (fileName.startsWith("lootr-") || fileName.startsWith("Lootr-")) {
             return;
