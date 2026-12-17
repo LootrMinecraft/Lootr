@@ -1,7 +1,6 @@
 package noobanidus.mods.lootr.common.chunk;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -17,11 +16,9 @@ public class LoadedChunks {
 
   public static void onChunkLoad(LevelAccessor level, LevelChunk chunk) {
     if (!level.isClientSide()) {
-      if (chunk.getFullStatus().isOrAfter(FullChunkStatus.FULL)) {
-        ResourceKey<Level> dimension = chunk.getLevel().dimension();
-        Set<ChunkPos> chunkSet = LOADED_CHUNKS.computeIfAbsent(dimension, k -> ConcurrentHashMap.newKeySet());
-        chunkSet.add(chunk.getPos());
-      }
+      ResourceKey<Level> dimension = chunk.getLevel().dimension();
+      Set<ChunkPos> chunkSet = LOADED_CHUNKS.computeIfAbsent(dimension, k -> ConcurrentHashMap.newKeySet());
+      chunkSet.add(chunk.getPos());
     }
   }
 
