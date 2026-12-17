@@ -50,7 +50,6 @@ public class NewTickingData {
         LootrAPI.LOG.error("Unable to migrate {} ticking data for id {}: section mismatch, expected {}", type.getPrefix(), id, section.cachedName);
       }
     }
-    oldData.clear();
   }
 
   // TODO: Move these into the API
