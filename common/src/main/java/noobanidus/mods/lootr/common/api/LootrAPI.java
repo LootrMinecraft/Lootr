@@ -659,18 +659,45 @@ public class LootrAPI {
 
   private static Container closingContainer = null;
 
-  public static void closeContainers(BlockEntity blockEntity) {
-    Level level = blockEntity.getLevel();
+  public static void closeContainers (ILootrInfoProvider provider, CloseReason reason) {
+    if (provider instanceof Entity e) {
+      closeContainers(e, reason);
+    } else if (provider instanceof BlockEntity b) {
+      closeContainers(b, reason);
+    } else {
+      LootrAPI.LOG.error("Unable to close non-entity/non-block entity provider '{}' in {} at {}. Reason: {}", provider.getInfoUUID().toString(), provider.getInfoDimension().location(), provider.getInfoVec(), reason.toString());
+    }
+  }
 
-    if (level == null || !(blockEntity instanceof Container container) || level.isClientSide()) {
+  public static void closeContainers (Entity entity, CloseReason reason) {
+    Level level = entity.level();
+
+    if (level == null || !(entity instanceof Container container)) {
       return;
     }
 
+    closeContainers(container, level, entity.getBoundingBox().inflate(8.5), reason);
+  }
+
+  public static void closeContainers(BlockEntity blockEntity, CloseReason reason) {
+    Level level = blockEntity.getLevel();
+
+    if (level == null || !(blockEntity instanceof Container container)) {
+      return;
+    }
+
+    closeContainers(container, level, new AABB(blockEntity.getBlockPos()).inflate(8.5), reason);
+  }
+
+  public static void closeContainers (Container container, Level level, AABB aabb, CloseReason reason) {
     if (container.equals(closingContainer)) {
       return;
     }
 
-    AABB aabb = new AABB(blockEntity.getBlockPos()).inflate(8.5);
+    if (level.isClientSide()) {
+      return;
+    }
+
     List<Player> players = level.getEntities(EntityTypeTest.forClass(Player.class), aabb, (a) -> true);
 
     closingContainer = container;
@@ -683,19 +710,38 @@ public class LootrAPI {
       if (player.containerMenu instanceof ChestMenu chestMenu) {
         if (chestMenu.getContainer().equals(container)) {
           sPlayer.closeContainer();
-          sPlayer.displayClientMessage(Component.translatable("lootr.message.emergency_conversion"), true);
-          LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+          sPlayer.displayClientMessage(reason.getMessage(), true);
+          if (reason == CloseReason.CONVERT) {
+            LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+          }
         }
       } else if (player.containerMenu instanceof ShulkerBoxMenu shulkerMenu) {
         if (((AccessorMixinShulkerBoxMenu) shulkerMenu).lootr$getShulkerMenuContainer().equals(container)) {
           sPlayer.closeContainer();
-          sPlayer.displayClientMessage(Component.translatable("lootr.message.emergency_conversion"), true);
-          LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+          sPlayer.displayClientMessage(reason.getMessage(), true);
+          if (reason == CloseReason.CONVERT) {
+            LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+          }
         }
       }
     }
 
     closingContainer = null;
+  }
+
+  public enum CloseReason {
+    CONVERT(Component.translatable("lootr.message.emergency_conversion")),
+    REFRESH(Component.translatable("lootr.message.refresh_close"));
+
+    private final Component message;
+
+    CloseReason(Component message) {
+      this.message = message;
+    }
+
+    public Component getMessage() {
+      return message;
+    }
   }
 
   public static Set<ResourceKey<LootTable>> gatherProblematicLootTables() {
