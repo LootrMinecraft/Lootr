@@ -236,7 +236,7 @@ public class LootrSavedData extends SavedData implements ILootrSavedData {
       return false;
     }
 
-    return !hasBeenOpened();
+    return !hasBeenOpened() && actualOpeners.isEmpty();
   }
 
   @Override
