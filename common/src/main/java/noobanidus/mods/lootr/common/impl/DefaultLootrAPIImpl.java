@@ -2,6 +2,7 @@ package noobanidus.mods.lootr.common.impl;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -550,7 +551,7 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
 
     var tag = server.registryAccess().registryOrThrow(Registries.STRUCTURE)
         .getTag(LootrTags.Structure.REFRESH_STRUCTURES);
-    return tag.isPresent();
+    return tag.map(HolderSet.Named::size).orElse(0) > 0;
   }
 
   @Override
@@ -578,7 +579,8 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
 
     var tag = server.registryAccess().registryOrThrow(Registries.STRUCTURE)
         .getTag(LootrTags.Structure.DECAY_STRUCTURES);
-    return tag.isPresent();
+
+    return tag.map(HolderSet.Named::size).orElse(0) > 0;
   }
 
   @Override
