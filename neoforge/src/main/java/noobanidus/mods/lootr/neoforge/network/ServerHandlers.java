@@ -16,6 +16,16 @@ import noobanidus.mods.lootr.neoforge.network.toServer.PacketRequestUpdate;
 public class ServerHandlers {
   public static void handleRefreshUpdate(IPayloadContext context, PacketRequestUpdate payload) {
     GlobalPos pos = payload.position();
+
+    var player = context.player();
+    if (!player.level().dimension().equals(pos.dimension())) {
+      return;
+    }
+
+    if (pos.pos().distSqr(player.blockPosition()) > 16*16) {
+      return;
+    }
+
     ServerLevel level = context.player().getServer().getLevel(pos.dimension());
     if (level == null) {
       return;

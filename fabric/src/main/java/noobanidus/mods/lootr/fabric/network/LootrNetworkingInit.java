@@ -16,6 +16,16 @@ public class LootrNetworkingInit {
     ServerPlayNetworking.registerGlobalReceiver(PacketRequestUpdate.TYPE, (payload, context) -> {
       context.server().execute(() -> {
         GlobalPos pos = payload.position();
+
+        var player = context.player();
+        if (!player.level().dimension().equals(pos.dimension())) {
+          return;
+        }
+
+        if (pos.pos().distSqr(player.blockPosition()) > 16*16) {
+          return;
+        }
+
         ServerLevel level = context.server().getLevel(pos.dimension());
         if (level == null) {
           return;
