@@ -214,7 +214,7 @@ public class LootrSavedData extends SavedData implements ILootrSavedData {
     BaseLootrInfo infoCopy = BaseLootrInfo.copy(info);
     if (!infoCopy.equals(this.info)) {
       markChanged();
-      this.info = info;
+      this.info = infoCopy;
     }
   }
 
