@@ -4,12 +4,12 @@ import com.mojang.serialization.Codec;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
-import noobanidus.mods.lootr.common.api.advancement.ITrapdoorTrigger;
+import noobanidus.mods.lootr.common.api.advancement.IPlayerTrigger;
 import noobanidus.mods.lootr.common.api.advancement.ITrigger;
 
 import java.util.Optional;
 
-public class TrapdoorTrigger extends SimpleCriterionTrigger<AlwaysTriggerInstance> implements ITrapdoorTrigger {
+public class TrapdoorTrigger extends SimpleCriterionTrigger<AlwaysTriggerInstance> implements IPlayerTrigger {
   @Override
   public void trigger(ServerPlayer player) {
     this.trigger(player, AlwaysTriggerInstance::test);

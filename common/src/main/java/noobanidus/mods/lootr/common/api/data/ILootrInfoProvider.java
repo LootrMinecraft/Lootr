@@ -12,10 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
-import noobanidus.mods.lootr.common.api.IClientOpeners;
-import noobanidus.mods.lootr.common.api.ILootrType;
-import noobanidus.mods.lootr.common.api.LootrAPI;
-import noobanidus.mods.lootr.common.api.PlayerContext;
+import noobanidus.mods.lootr.common.api.*;
 import noobanidus.mods.lootr.common.api.advancement.IContainerTrigger;
 import noobanidus.mods.lootr.common.api.data.blockentity.RandomizableContainerBlockEntityLootrInfoProvider;
 import noobanidus.mods.lootr.common.api.data.entity.AbstractMinecartContainerLootrInfoProvider;
@@ -162,7 +159,7 @@ public interface ILootrInfoProvider extends ILootrInfo, IClientOpeners {
     if (data != null) {
       data.refresh();
       data.clearOpeners();
-      LootrAPI.closeContainers(this, LootrAPI.CloseReason.REFRESH);
+      LootrAPI.closeContainers(this, CloseReason.REFRESH);
       NewTickingData.getRefreshData().clearTicking(LootrAPI.getServer(), this.getInfoUUID());
       setHasBeenOpened(false);
       setClientRefreshing(false);
