@@ -759,7 +759,15 @@ public class CommandLootr {
         return false;
       }
 
-      if (custom.isEmpty()) {
+      boolean empty = true;
+      for (ItemStack item : custom) {
+        if (!item.isEmpty()) {
+          empty = false;
+          break;
+        }
+      }
+
+      if (empty) {
         c.accept("The block at " + pos + " has an empty inventory, cannot convert.");
         return false;
       }
