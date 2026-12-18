@@ -698,6 +698,21 @@ public class LootrAPI {
     closingContainer = null;
   }
 
+  public enum CloseReason {
+    CONVERT(Component.translatable("lootr.message.emergency_conversion")),
+    REFRESH(Component.translatable("lootr.message.refresh_close"));
+
+    private final Component message;
+
+    CloseReason(Component message) {
+      this.message = message;
+    }
+
+    public Component getMessage() {
+      return message;
+    }
+  }
+
   public static Set<ResourceKey<LootTable>> gatherProblematicLootTables() {
     return INSTANCE.gatherProblematicLootTables();
   }

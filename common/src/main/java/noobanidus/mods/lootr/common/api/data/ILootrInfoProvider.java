@@ -153,7 +153,7 @@ public interface ILootrInfoProvider extends ILootrInfo, IClientOpeners {
   default void performDecay() {
   }
 
-  default void setHasBeenOpened (boolean value) {
+  default void setHasBeenOpened(boolean value) {
 
   }
 
@@ -162,6 +162,7 @@ public interface ILootrInfoProvider extends ILootrInfo, IClientOpeners {
     if (data != null) {
       data.refresh();
       data.clearOpeners();
+      LootrAPI.closeContainers(this, LootrAPI.CloseReason.REFRESH);
       NewTickingData.getRefreshData().clearTicking(LootrAPI.getServer(), this.getInfoUUID());
       setHasBeenOpened(false);
       setClientRefreshing(false);
@@ -183,7 +184,7 @@ public interface ILootrInfoProvider extends ILootrInfo, IClientOpeners {
     }
   }
 
-  default boolean shouldDisplayParticles (PlayerContext context) {
+  default boolean shouldDisplayParticles(PlayerContext context) {
     return !this.hasClientOpened(context);
   }
 
@@ -208,25 +209,25 @@ public interface ILootrInfoProvider extends ILootrInfo, IClientOpeners {
     return LootrAPI.DEFAULT_PARTICLE_COLOR;
   }
 
-  default int getParticleColor (PlayerContext context) {
+  default int getParticleColor(PlayerContext context) {
     return getParticleColor();
   }
 
-  default int getRandomOffset () {
+  default int getRandomOffset() {
     return 0;
   }
 
-  default void setClientRefreshing (boolean value) {
+  default void setClientRefreshing(boolean value) {
   }
 
-  default void setClientDecaying (boolean value) {
+  default void setClientDecaying(boolean value) {
   }
 
-  default boolean isClientRefreshing () {
+  default boolean isClientRefreshing() {
     return false;
   }
 
-  default boolean isClientDecaying () {
+  default boolean isClientDecaying() {
     return false;
   }
 
