@@ -651,7 +651,7 @@ public class CommandLootr {
               }
               BlockState state = blockEntity.getBlockState();
               //noinspection DataFlowIssue
-              if (!state.is(LootrTags.Blocks.CUSTOM_ELIGIBLE) && !blockEntity.getType().builtInRegistryHolder()
+              if (state.is(LootrTags.Blocks.CUSTOM_ELIGIBLE) && !blockEntity.getType().builtInRegistryHolder()
                   .is(LootrTags.BlockEntity.CUSTOM_INELIGIBLE)) {
                 NonNullList<ItemStack> reference = ((AccessorMixinBaseContainerBlockEntity) blockEntity).invokeGetItems();
                 BlockState newState = updateBlockState(state, LootrRegistry.getInventoryBlock().defaultBlockState());
