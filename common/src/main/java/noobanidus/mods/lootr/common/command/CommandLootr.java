@@ -137,7 +137,7 @@ public class CommandLootr {
   public static void createEntity(CommandSourceStack c, ILootrCommandEntityExtension<?> extension, @Nullable ResourceKey<LootTable> incomingTable) {
     Level world = c.getLevel();
     Vec3 incomingPos = c.getPosition();
-    BlockPos pos = new BlockPos((int) incomingPos.x(), (int) incomingPos.y, (int) incomingPos.z());
+    BlockPos pos = BlockPos.containing(incomingPos);
     ResourceKey<LootTable> table;
     if (incomingTable == null) {
       table = getRandomTable(world.getRandom());
@@ -157,7 +157,7 @@ public class CommandLootr {
   public static void createBlock(CommandSourceStack c, @NotNull Block block, @Nullable ResourceKey<LootTable> incomingTable) {
     Level world = c.getLevel();
     Vec3 incomingPos = c.getPosition();
-    BlockPos pos = new BlockPos((int) incomingPos.x, (int) incomingPos.y, (int) incomingPos.z);
+    BlockPos pos = BlockPos.containing(incomingPos);
     ResourceKey<LootTable> table;
     if (incomingTable == null) {
       table = getRandomTable(world.getRandom());
