@@ -330,7 +330,7 @@ public class LootrAPIImpl extends DefaultLootrAPIImpl {
 
   @Override
   public int getTickDelay() {
-    return ConfigManager.get().conversion.tickDelay;
+    return Math.max(0, ConfigManager.get().conversion.tickDelay);
   }
 
   @Override

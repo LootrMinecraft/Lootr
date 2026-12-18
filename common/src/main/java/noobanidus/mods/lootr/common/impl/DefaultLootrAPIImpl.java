@@ -163,7 +163,7 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
       return;
     }
 
-    if (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + provider.getRandomOffset()) == 0) {
+    if (LootrAPI.getTickDelay() == 0 || (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + provider.getRandomOffset()) == 0)) {
       if (LootrAPI.isAnythingDecaying() && provider.canDecay() && provider.hasBeenOpened() && (LootrAPI.shouldPerformDecayWhileTicking() || LootrAPI.shouldStartDecayWhileTicking())) {
         boolean isDecayed = LootrAPI.isDecayed(provider);
         if (LootrAPI.shouldPerformDecayWhileTicking() && isDecayed) {
