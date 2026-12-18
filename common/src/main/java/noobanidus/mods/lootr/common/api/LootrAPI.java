@@ -41,7 +41,6 @@ import noobanidus.mods.lootr.common.api.data.inventory.ILootrInventory;
 import noobanidus.mods.lootr.common.api.filter.ILootrFilter;
 import noobanidus.mods.lootr.common.api.processor.ILootrBlockEntityProcessor;
 import noobanidus.mods.lootr.common.api.processor.ILootrEntityProcessor;
-import noobanidus.mods.lootr.common.api.registry.LootrRegistry;
 import noobanidus.mods.lootr.common.mixin.accessor.AccessorMixinShulkerBoxMenu;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -728,12 +727,11 @@ public class LootrAPI {
       }
 
       for (Slot slot : player.containerMenu.slots) {
-        if (slot.container instanceof ILootrInfoProvider playerProvider) {
-          if (id.equals(playerProvider.getInfoUUID())) {
-            sPlayer.closeContainer();
-            sPlayer.displayClientMessage(reason.getMessage(), true);
-            reason.trigger(sPlayer);
-          }
+        if (slot.container instanceof ILootrInventory inventory && id.equals(inventory.getInfo().getInfoUUID())) {
+          sPlayer.closeContainer();
+          sPlayer.displayClientMessage(reason.getMessage(), true);
+          reason.trigger(sPlayer);
+          break;
         }
       }
     }
