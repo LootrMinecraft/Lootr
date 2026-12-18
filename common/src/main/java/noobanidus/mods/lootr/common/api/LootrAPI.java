@@ -679,27 +679,29 @@ public class LootrAPI {
 
     closingContainer = container;
 
-    for (Player player : players) {
-      if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
-        continue;
-      }
+    try {
+      for (Player player : players) {
+        if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
+          continue;
+        }
 
-      if (player.containerMenu instanceof ChestMenu chestMenu) {
-        if (chestMenu.getContainer().equals(container)) {
-          sPlayer.closeContainer();
-          sPlayer.displayClientMessage(reason.getMessage(), true);
-          reason.trigger(sPlayer);
-        }
-      } else if (player.containerMenu instanceof ShulkerBoxMenu shulkerMenu) {
-        if (((AccessorMixinShulkerBoxMenu) shulkerMenu).lootr$getShulkerMenuContainer().equals(container)) {
-          sPlayer.closeContainer();
-          sPlayer.displayClientMessage(reason.getMessage(), true);
-          reason.trigger(sPlayer);
+        if (player.containerMenu instanceof ChestMenu chestMenu) {
+          if (chestMenu.getContainer().equals(container)) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
+          }
+        } else if (player.containerMenu instanceof ShulkerBoxMenu shulkerMenu) {
+          if (((AccessorMixinShulkerBoxMenu) shulkerMenu).lootr$getShulkerMenuContainer().equals(container)) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
+          }
         }
       }
+    } finally {
+      closingContainer = null;
     }
-
-    closingContainer = null;
   }
 
   private static UUID closingId = null;
@@ -721,22 +723,24 @@ public class LootrAPI {
 
     closingId = id;
 
-    for (Player player : players) {
-      if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
-        continue;
-      }
+    try {
+      for (Player player : players) {
+        if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
+          continue;
+        }
 
-      for (Slot slot : player.containerMenu.slots) {
-        if (slot.container instanceof ILootrInventory inventory && id.equals(inventory.getInfo().getInfoUUID())) {
-          sPlayer.closeContainer();
-          sPlayer.displayClientMessage(reason.getMessage(), true);
-          reason.trigger(sPlayer);
-          break;
+        for (Slot slot : player.containerMenu.slots) {
+          if (slot.container instanceof ILootrInventory inventory && id.equals(inventory.getInfo().getInfoUUID())) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
+            break;
+          }
         }
       }
+    } finally {
+      closingId = null;
     }
-
-    closingId = null;
   }
 
   public static Set<ResourceKey<LootTable>> gatherProblematicLootTables() {
