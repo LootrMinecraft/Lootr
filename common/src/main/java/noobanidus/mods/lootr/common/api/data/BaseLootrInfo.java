@@ -18,11 +18,16 @@ import java.util.UUID;
  * <br />
  * It is specifically used to store data in `LootrSavedData`.
  */
-public record BaseLootrInfo(@Deprecated @Nullable LootrBlockType blockType,
-                            @Deprecated @Nullable LootrInfoType infoType, @Nullable ILootrType type, UUID uuid,
+public record BaseLootrInfo(@Nullable ILootrType type, UUID uuid,
                             String cachedKey, BlockPos pos, @Nullable Component name, ResourceKey<Level> dimension,
                             int containerSize, NonNullList<ItemStack> customInventory, ResourceKey<LootTable> table,
                             long seed) implements ILootrInfo {
+
+  @SuppressWarnings("deprecation")
+  public BaseLootrInfo(@Nullable LootrBlockType infoBlockType, @Nullable ILootrInfo.LootrInfoType infoType, @Nullable ILootrType infoNewType, @NotNull UUID infoUUID, String infoKey, @NotNull BlockPos infoPos, @Nullable Component infoDisplayName, @NotNull ResourceKey<Level> infoDimension, int infoContainerSize, @Nullable NonNullList<ItemStack> infoReferenceInventory, @Nullable ResourceKey<LootTable> infoLootTable, long infoLootSeed) {
+    this(ILootrInfo.resolveNewType(infoNewType, infoBlockType, infoType), infoUUID, infoKey, infoPos, infoDisplayName, infoDimension, infoContainerSize, infoReferenceInventory, infoLootTable, infoLootSeed);
+  }
+
   @SuppressWarnings("deprecation")
   public static BaseLootrInfo copy(ILootrInfo info) {
     return new BaseLootrInfo(info.getInfoBlockType(), info.getInfoType(), info.getInfoNewType(), info.getInfoUUID(), info.getInfoKey(), info.getInfoPos(), info.getInfoDisplayName(), info.getInfoDimension(), info.getInfoContainerSize(), info.getInfoReferenceInventory(), info.getInfoLootTable(), info.getInfoLootSeed());
@@ -32,14 +37,26 @@ public record BaseLootrInfo(@Deprecated @Nullable LootrBlockType blockType,
   @Deprecated
   @Nullable
   public LootrBlockType getInfoBlockType() {
-    return blockType();
+    return null;
+  }
+
+  @Deprecated
+  @Nullable
+  public LootrBlockType blockType() {
+    return null;
   }
 
   @Override
   @Deprecated
   @Nullable
   public LootrInfoType getInfoType() {
-    return infoType();
+    return null;
+  }
+
+  @Deprecated
+  @Nullable
+  public LootrInfoType infoType() {
+    return null;
   }
 
   @Override
@@ -75,10 +92,6 @@ public record BaseLootrInfo(@Deprecated @Nullable LootrBlockType blockType,
 
   @Override
   public Component getInfoDisplayName() {
-    if (name == null) {
-      return Component.empty();
-    }
-
     return name;
   }
 

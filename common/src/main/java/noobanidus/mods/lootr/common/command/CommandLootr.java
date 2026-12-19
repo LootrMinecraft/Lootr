@@ -137,7 +137,7 @@ public class CommandLootr {
   public static void createEntity(CommandSourceStack c, ILootrCommandEntityExtension<?> extension, @Nullable ResourceKey<LootTable> incomingTable) {
     Level world = c.getLevel();
     Vec3 incomingPos = c.getPosition();
-    BlockPos pos = new BlockPos((int) incomingPos.x(), (int) incomingPos.y, (int) incomingPos.z());
+    BlockPos pos = BlockPos.containing(incomingPos);
     ResourceKey<LootTable> table;
     if (incomingTable == null) {
       table = getRandomTable(world.getRandom());
@@ -157,7 +157,7 @@ public class CommandLootr {
   public static void createBlock(CommandSourceStack c, @NotNull Block block, @Nullable ResourceKey<LootTable> incomingTable) {
     Level world = c.getLevel();
     Vec3 incomingPos = c.getPosition();
-    BlockPos pos = new BlockPos((int) incomingPos.x, (int) incomingPos.y, (int) incomingPos.z);
+    BlockPos pos = BlockPos.containing(incomingPos);
     ResourceKey<LootTable> table;
     if (incomingTable == null) {
       table = getRandomTable(world.getRandom());
@@ -498,7 +498,7 @@ public class CommandLootr {
             }
         )));
 
-    builder.then(Commands.literal("custom-area-old").then(Commands.argument("from", BlockPosArgument.blockPos())
+    builder.then(Commands.literal("custom-area").then(Commands.argument("from", BlockPosArgument.blockPos())
         .then(Commands.argument("to", BlockPosArgument.blockPos()).executes(context -> {
           BoundingBox bounds = BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(context, "from"), BlockPosArgument.getLoadedBlockPos(context, "to"));
           ChunkPos start = new ChunkPos(new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ()));
@@ -615,63 +615,6 @@ public class CommandLootr {
           }
           return 1;
         }));
-    builder.then(Commands.literal("custom-area-old").then(Commands.argument("from", BlockPosArgument.blockPos())
-        .then(Commands.argument("to", BlockPosArgument.blockPos()).executes(context -> {
-          BoundingBox bounds = BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(context, "from"), BlockPosArgument.getLoadedBlockPos(context, "to"));
-          ChunkPos start = new ChunkPos(new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ()));
-          ChunkPos stop = new ChunkPos(new BlockPos(bounds.maxX(), bounds.maxY(), bounds.maxZ()));
-          List<ChunkPos> positions = new ArrayList<>();
-          for (int x = start.x; x <= stop.x; x++) {
-            for (int z = start.z; z <= stop.z; z++) {
-              positions.add(new ChunkPos(x, z));
-            }
-          }
-          ServerLevel level = context.getSource().getLevel();
-          for (ChunkPos chunkPos : positions) {
-            LevelChunk chunk = level.getChunk(chunkPos.x, chunkPos.z);
-            List<BlockPos> convertableBlocks = new ArrayList<>();
-            for (BlockPos pos : chunk.getBlockEntitiesPos()) {
-              if (!bounds.isInside(pos)) {
-                continue;
-              }
-              convertableBlocks.add(pos);
-            }
-            if (convertableBlocks.isEmpty()) {
-              continue;
-            }
-            for (BlockPos pos : convertableBlocks) {
-              BlockEntity blockEntity = chunk.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
-              if (!(blockEntity instanceof BaseContainerBlockEntity)) {
-                continue;
-              }
-              if (blockEntity instanceof RandomizableContainerBlockEntity lootContainer) {
-                if (lootContainer.getLootTable() != null) {
-                  continue;
-                }
-              }
-              BlockState state = blockEntity.getBlockState();
-              //noinspection DataFlowIssue
-              if (!state.is(LootrTags.Blocks.CUSTOM_ELIGIBLE) && !blockEntity.getType().builtInRegistryHolder()
-                  .is(LootrTags.BlockEntity.CUSTOM_INELIGIBLE)) {
-                NonNullList<ItemStack> reference = ((AccessorMixinBaseContainerBlockEntity) blockEntity).invokeGetItems();
-                BlockState newState = updateBlockState(state, LootrRegistry.getInventoryBlock().defaultBlockState());
-                NonNullList<ItemStack> custom = copyItemList(reference);
-                level.removeBlockEntity(pos);
-                level.setBlockAndUpdate(pos, newState);
-                BlockEntity te = level.getBlockEntity(pos);
-                if (!(te instanceof LootrInventoryBlockEntity inventory)) {
-                  context.getSource()
-                      .sendFailure(Component.literal("Unable to convert chest at '" + pos + "', BlockState is not a Lootr Inventory block."));
-                } else {
-                  inventory.setInfoReferenceInventory(custom);
-                  inventory.setChanged();
-                }
-              }
-            }
-          }
-
-          return 1;
-        }))));
     return builder;
   }
 
@@ -759,7 +702,15 @@ public class CommandLootr {
         return false;
       }
 
-      if (custom.isEmpty()) {
+      boolean empty = true;
+      for (ItemStack item : custom) {
+        if (!item.isEmpty()) {
+          empty = false;
+          break;
+        }
+      }
+
+      if (empty) {
         c.accept("The block at " + pos + " has an empty inventory, cannot convert.");
         return false;
       }

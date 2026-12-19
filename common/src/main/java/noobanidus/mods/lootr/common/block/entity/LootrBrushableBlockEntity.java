@@ -231,6 +231,7 @@ public class LootrBrushableBlockEntity extends BlockEntity implements ILootrBloc
         this.hitDirection = null;
         this.brushCountResetsAtTick = 0L;
         this.coolDownEndsAtTick = 0L;
+        this.item = ItemStack.EMPTY;
       } else {
         this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
       }

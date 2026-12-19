@@ -19,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
@@ -31,8 +30,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -138,7 +137,7 @@ public interface ILootrInfo {
   // exists for backwards compatibility with "simple"
   // implementations.
   @Deprecated
-  default boolean isEntity () {
+  default boolean isEntity() {
     ILootrType type = getInfoNewType();
     if (type == null) {
       return false;
@@ -181,20 +180,20 @@ public interface ILootrInfo {
   @Nullable
   NonNullList<ItemStack> getInfoReferenceInventory();
 
-  default void setInfoReferenceInventory (NonNullList<ItemStack> reference) {
+  default void setInfoReferenceInventory(NonNullList<ItemStack> reference) {
     throw new NotImplementedException(this + " does not declare setInfoReferenceInventory.");
   }
 
-  default boolean canPlayerOpen (ServerPlayer player) {
+  default boolean canPlayerOpen(ServerPlayer player) {
     return true;
   }
 
-  default void informPlayerCannotOpen (ServerPlayer player) {
+  default void informPlayerCannotOpen(ServerPlayer player) {
   }
 
   boolean isInfoReferenceInventory();
 
-  default boolean isInfoReferenceInventoryInternal (boolean isReferenceInventory) {
+  default boolean isInfoReferenceInventoryInternal(boolean isReferenceInventory) {
     if (isReferenceInventory && getInfoLootTable() != null) {
       LootrAPI.LOG.error("Lootr container {} at {} in {} has both a loot table and a custom inventory. This is not supported and may cause issues.", this, getInfoPos(), getInfoDimension());
     }
@@ -287,7 +286,7 @@ public interface ILootrInfo {
     }
   }
 
-  static ILootrInfo loadInfoFromTag(CompoundTag tag, HolderLookup.Provider provider) {
+  static BaseLootrInfo loadInfoFromTag(CompoundTag tag, HolderLookup.Provider provider) {
     ILootrType type = null;
 
     if (tag.contains("newType", CompoundTag.TAG_STRING)) {
@@ -327,7 +326,9 @@ public interface ILootrInfo {
     if (tag.contains("reference") && tag.contains("referenceSize")) {
       reference = NonNullList.withSize(tag.getInt("referenceSize"), ItemStack.EMPTY);
       ContainerHelper.loadAllItems(tag.getCompound("reference"), reference, provider);
-      type = BuiltInLootrTypes.INVENTORY;
+      if (type == null) {
+        type = BuiltInLootrTypes.INVENTORY;
+      }
     }
 
     ResourceKey<LootTable> table = null;
@@ -341,12 +342,45 @@ public interface ILootrInfo {
       LootrAPI.LOG.error("Couldn't determine LootrType when loading LootrInfo from tag, guessing chest: {}", tag);
       type = BuiltInLootrTypes.CHEST;
     }
-    return new BaseLootrInfo(null, null, type, uuid, ILootrInfo.generateInfoKey(uuid), pos, name, dimension, size, reference, table, seed);
+    return new BaseLootrInfo(type, uuid, ILootrInfo.generateInfoKey(uuid), pos, name, dimension, size, reference, table, seed);
+  }
+
+  @Nullable
+  static ILootrType resolveNewType(ILootrInfo info) {
+    return resolveNewType(info.getInfoNewType(), info.getInfoBlockType(), info.getInfoType());
+  }
+
+  @Nullable
+  static ILootrType resolveNewType(@Nullable ILootrType currentType, @Nullable LootrBlockType oldInfoBlockType, @Nullable ILootrInfo.LootrInfoType oldInfoType) {
+    if (currentType != null) {
+      return currentType;
+    }
+
+    if (oldInfoBlockType != null) {
+      return BuiltInLootrTypes.fromLegacy(oldInfoBlockType);
+    }
+    if (oldInfoType != null) {
+      return oldInfoType == LootrInfoType.CONTAINER_ENTITY ? BuiltInLootrTypes.MINECART : BuiltInLootrTypes.CHEST;
+    }
+
+    return null;
   }
 
   @Deprecated
   enum LootrInfoType {
     CONTAINER_BLOCK_ENTITY,
     CONTAINER_ENTITY;
+  }
+
+  static boolean areEqual(ILootrInfo first, ILootrInfo second) {
+    return first.getInfoContainerSize() == second.getInfoContainerSize()
+        && first.getInfoUUID().equals(second.getInfoUUID())
+        && first.getInfoPos().equals(second.getInfoPos())
+        && Objects.equals(first.getInfoDisplayName(), second.getInfoDisplayName())
+        && first.getInfoDimension().equals(second.getInfoDimension())
+        && Objects.equals(first.getInfoLootTable(), second.getInfoLootTable())
+        && (first.getInfoLootTable() == null || first.getInfoLootSeed() == second.getInfoLootSeed())
+        && Objects.equals(first.getInfoReferenceInventory(), second.getInfoReferenceInventory())
+        && Objects.equals(ILootrInfo.resolveNewType(first), ILootrInfo.resolveNewType(second));
   }
 }

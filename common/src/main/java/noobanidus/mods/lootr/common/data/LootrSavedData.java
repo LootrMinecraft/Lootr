@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 public class LootrSavedData extends SavedData implements ILootrSavedData {
   private boolean hasBeenOpened;
-  private ILootrInfo info;
+  private BaseLootrInfo info;
   private final Map<UUID, LootrInventory> inventories = new HashMap<>();
   private final Set<UUID> openers = new ObjectLinkedOpenHashSet<>();
   private final Set<UUID> actualOpeners = new ObjectLinkedOpenHashSet<>();
@@ -35,8 +35,11 @@ public class LootrSavedData extends SavedData implements ILootrSavedData {
   }
 
   protected LootrSavedData(ILootrInfo info, boolean noCopy) {
-    if (noCopy) {
-      this.info = info;
+    if (noCopy && info instanceof BaseLootrInfo baseInfo) {
+      this.info = baseInfo;
+    } else if (noCopy) {
+      this.info = BaseLootrInfo.copy(info);
+      LootrAPI.LOG.error("Incoming info for {} (at {} in {}) was flagged for 'no copy' but type was unexpectedly {}. Copy was created.", info.getInfoUUID(), info.getInfoPos(), info.getInfoDimension().location(), info.getClass().getTypeName());
     } else {
       this.info = BaseLootrInfo.copy(info);
     }
@@ -211,10 +214,9 @@ public class LootrSavedData extends SavedData implements ILootrSavedData {
 
   @Override
   public void update(ILootrInfo info) {
-    BaseLootrInfo infoCopy = BaseLootrInfo.copy(info);
-    if (!infoCopy.equals(this.info)) {
+    if (!ILootrInfo.areEqual(info, this.info)) {
+      this.info = BaseLootrInfo.copy(info);
       markChanged();
-      this.info = infoCopy;
     }
   }
 

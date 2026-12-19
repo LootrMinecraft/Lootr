@@ -129,8 +129,11 @@ public class LootrBarrelBlockEntity extends RandomizableContainerBlockEntity imp
   @Override
   public void saveToItem(ItemStack itemstack, HolderLookup.Provider provider) {
     this.simpleLootrInstance.setSavingToItem(true);
-    super.saveToItem(itemstack, provider);
-    this.simpleLootrInstance.setSavingToItem(false);
+    try {
+      super.saveToItem(itemstack, provider);
+    } finally {
+      this.simpleLootrInstance.setSavingToItem(false);
+    }
   }
 
   @Override

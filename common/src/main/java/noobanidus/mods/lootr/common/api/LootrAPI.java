@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -24,10 +25,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.phys.AABB;
 import noobanidus.mods.lootr.common.api.adapter.ILootrDataAdapter;
 import noobanidus.mods.lootr.common.api.adapter.ILootrItemFrameAdapter;
 import noobanidus.mods.lootr.common.api.client.ClientTextureType;
@@ -42,14 +41,15 @@ import noobanidus.mods.lootr.common.api.data.inventory.ILootrInventory;
 import noobanidus.mods.lootr.common.api.filter.ILootrFilter;
 import noobanidus.mods.lootr.common.api.processor.ILootrBlockEntityProcessor;
 import noobanidus.mods.lootr.common.api.processor.ILootrEntityProcessor;
-import noobanidus.mods.lootr.common.api.registry.LootrRegistry;
 import noobanidus.mods.lootr.common.mixin.accessor.AccessorMixinShulkerBoxMenu;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -624,11 +624,11 @@ public class LootrAPI {
     return INSTANCE.shouldDisplayUnopenedParticles();
   }
 
-  public static boolean shouldDisplayRefreshParticles () {
+  public static boolean shouldDisplayRefreshParticles() {
     return INSTANCE.shouldDisplayRefreshParticles();
   }
 
-  public static boolean shouldDisplayDecayParticles () {
+  public static boolean shouldDisplayDecayParticles() {
     return INSTANCE.shouldDisplayDecayParticles();
   }
 
@@ -659,24 +659,9 @@ public class LootrAPI {
 
   private static Container closingContainer = null;
 
-  public static void closeContainers (ILootrInfoProvider provider, CloseReason reason) {
-    if (provider instanceof Entity e) {
-      closeContainers(e, reason);
-    } else if (provider instanceof BlockEntity b) {
-      closeContainers(b, reason);
-    } else {
-      LootrAPI.LOG.error("Unable to close non-entity/non-block entity provider '{}' in {} at {}. Reason: {}", provider.getInfoUUID().toString(), provider.getInfoDimension().location(), provider.getInfoVec(), reason.toString());
-    }
-  }
-
-  public static void closeContainers (Entity entity, CloseReason reason) {
-    Level level = entity.level();
-
-    if (level == null || !(entity instanceof Container container)) {
-      return;
-    }
-
-    closeContainers(container, level, entity.getBoundingBox().inflate(8.5), reason);
+  @Deprecated
+  public static void closeContainers(BlockEntity blockEntity) {
+    closeContainers(blockEntity, CloseReason.CONVERT);
   }
 
   public static void closeContainers(BlockEntity blockEntity, CloseReason reason) {
@@ -694,39 +679,72 @@ public class LootrAPI {
       return;
     }
 
-    if (level.isClientSide()) {
-      return;
-    }
-
-    List<Player> players = level.getEntities(EntityTypeTest.forClass(Player.class), aabb, (a) -> true);
+    List<Player> players = List.copyOf(level.players());
 
     closingContainer = container;
 
-    for (Player player : players) {
-      if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
-        continue;
-      }
+    try {
+      for (Player player : players) {
+        if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
+          continue;
+        }
 
-      if (player.containerMenu instanceof ChestMenu chestMenu) {
-        if (chestMenu.getContainer().equals(container)) {
-          sPlayer.closeContainer();
-          sPlayer.displayClientMessage(reason.getMessage(), true);
-          if (reason == CloseReason.CONVERT) {
-            LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+        if (player.containerMenu instanceof ChestMenu chestMenu) {
+          if (chestMenu.getContainer().equals(container)) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
           }
-        }
-      } else if (player.containerMenu instanceof ShulkerBoxMenu shulkerMenu) {
-        if (((AccessorMixinShulkerBoxMenu) shulkerMenu).lootr$getShulkerMenuContainer().equals(container)) {
-          sPlayer.closeContainer();
-          sPlayer.displayClientMessage(reason.getMessage(), true);
-          if (reason == CloseReason.CONVERT) {
-            LootrRegistry.getTrapdoorTrigger().trigger(sPlayer);
+        } else if (player.containerMenu instanceof ShulkerBoxMenu shulkerMenu) {
+          if (((AccessorMixinShulkerBoxMenu) shulkerMenu).lootr$getShulkerMenuContainer().equals(container)) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
           }
         }
       }
+    } finally {
+      closingContainer = null;
+    }
+  }
+
+  private static UUID closingId = null;
+
+  public static void closeContainers(ILootrInfoProvider provider, CloseReason reason) {
+    Level level = provider.getInfoLevel();
+
+    if (level == null || level.isClientSide()) {
+      return;
     }
 
-    closingContainer = null;
+    var id = provider.getInfoUUID();
+
+    if (id.equals(closingId)) {
+      return;
+    }
+
+    List<Player> players = List.copyOf(level.players());
+
+    closingId = id;
+
+    try {
+      for (Player player : players) {
+        if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
+          continue;
+        }
+
+        for (Slot slot : player.containerMenu.slots) {
+          if (slot.container instanceof ILootrInventory inventory && id.equals(inventory.getInfo().getInfoUUID())) {
+            sPlayer.closeContainer();
+            sPlayer.displayClientMessage(reason.getMessage(), true);
+            reason.trigger(sPlayer);
+            break;
+          }
+        }
+      }
+    } finally {
+      closingId = null;
+    }
   }
 
   public enum CloseReason {
@@ -748,11 +766,11 @@ public class LootrAPI {
     return INSTANCE.gatherProblematicLootTables();
   }
 
-  public static SyncedConfig getSyncedConfig () {
+  public static SyncedConfig getSyncedConfig() {
     return INSTANCE.getSyncedConfig();
   }
 
-  public static boolean shouldDisplayToasts () {
+  public static boolean shouldDisplayToasts() {
     return INSTANCE.shouldDisplayToasts();
   }
 }

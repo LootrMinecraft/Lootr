@@ -1,9 +1,12 @@
 package noobanidus.mods.lootr.common.debug;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.LootrTags;
 import noobanidus.mods.lootr.common.impl.LootrServiceRegistry;
+
+import java.util.List;
 
 /**
  * Provides server log warnings when conversion tags are empty or missing.
@@ -15,13 +18,26 @@ public class TagChecker {
     LootrAPI.LOG.error("[Lootr Tag Error] Please check your server logs for more information. If you are using additional data packs, please ensure they don't reference blocks from mods that aren't loaded in this world.");
   }
 
+  public static boolean isPackEnabled(List<String> packList, ResourceLocation packName) {
+    var neoforgeName = String.format("mod/%s:datapacks/%s", packName.getNamespace(), packName.getPath());
+    var fabricName = packName.toString();
+    return packList.contains(neoforgeName) || packList.contains(fabricName);
+  }
+
+  // TODO: Move to API
+  private static final ResourceLocation NO_SUSPICIOUS_BLOCKS = LootrAPI.rl("lootr_no_suspicious_blocks");
+  private static final ResourceLocation NO_ADVANCEMENTS = LootrAPI.rl("lootr_no_advancements");
+  private static final ResourceLocation NO_DECORATED_POTS = LootrAPI.rl("lootr_no_decorated_pots");
+
   public static void checkTags() {
-    boolean packEnabled;
+    boolean noSuspiciousEnabled;
+    boolean noDecoratedPotsEnabled;
     var server = LootrAPI.getServer();
 
     if (server != null) {
       var packs = server.getWorldData().getDataConfiguration().dataPacks().getEnabled();
-      packEnabled = packs.contains("lootr:lootr_no_suspicious_blocks") || packs.contains("mod/lootr:datapacks/lootr_no_advancements") ||  packs.contains("lootr:lootr_no_decorated_pots");
+      noSuspiciousEnabled = isPackEnabled(packs, NO_SUSPICIOUS_BLOCKS);
+      noDecoratedPotsEnabled = isPackEnabled(packs, NO_DECORATED_POTS);
     } else {
       // If there's no server this is being fired on the client thread and we don't care about the tags here
       return;
@@ -43,7 +59,7 @@ public class TagChecker {
         standardError();
       }
     }, () -> {
-      LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/chests` is missing. Barrels will not be converted to Lootr chests.");
+      LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/chests` is missing. Chests will not be converted to Lootr chests.");
       standardError();
     });
     BuiltInRegistries.BLOCK.getTag(LootrTags.Blocks.CONVERT_SHULKERS).ifPresentOrElse(tag -> {
@@ -74,36 +90,36 @@ public class TagChecker {
       standardError();
     });
     BuiltInRegistries.BLOCK.getTag(LootrTags.Blocks.CONVERT_SANDS).ifPresentOrElse(tag -> {
-      if (tag.size() == 0 && !packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/sands` is empty. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (tag.size() == 0 && !noSuspiciousEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/sands` is empty. Suspicious sand blocks will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     }, () -> {
-      if (!packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/sands` is missing. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (!noSuspiciousEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/sands` is missing. Suspicious sand blocks will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     });
     BuiltInRegistries.BLOCK.getTag(LootrTags.Blocks.CONVERT_GRAVELS).ifPresentOrElse(tag -> {
-      if (tag.size() == 0 && !packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/gravels` is empty. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (tag.size() == 0 && !noSuspiciousEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/gravels` is empty. Suspicious gravel blocks will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     }, () -> {
-      if (!packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/gravels` is missing. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (!noSuspiciousEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/gravels` is missing. Suspicious gravel blocks will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     });
 
     BuiltInRegistries.BLOCK.getTag(LootrTags.Blocks.CONVERT_POTS).ifPresentOrElse(tag -> {
-      if (tag.size() == 0 && !packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/pots` is empty. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (tag.size() == 0 && !noDecoratedPotsEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/pots` is empty. Decorated pots will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     }, () -> {
-      if (!packEnabled) {
-        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/pots` is missing. This may prevent any block from being converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
+      if (!noDecoratedPotsEnabled) {
+        LootrAPI.LOG.error("[Lootr Tag Error] Block tag `lootr:convert/pots` is missing. Decorated pots will not be converted to a Lootr equivalent. If this is intentional, you may ignore this message.");
         standardError();
       }
     });

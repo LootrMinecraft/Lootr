@@ -163,7 +163,7 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
       return;
     }
 
-    if (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + provider.getRandomOffset()) == 0) {
+    if (LootrAPI.getTickDelay() == 0 || (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + provider.getRandomOffset()) == 0)) {
       if (LootrAPI.isAnythingDecaying() && provider.canDecay() && provider.hasBeenOpened() && (LootrAPI.shouldPerformDecayWhileTicking() || LootrAPI.shouldStartDecayWhileTicking())) {
         boolean isDecayed = LootrAPI.isDecayed(provider);
         if (LootrAPI.shouldPerformDecayWhileTicking() && isDecayed) {
@@ -585,7 +585,10 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
 
   @Override
   public void dumpPlayerLoot(ILootrInfoProvider provider, ServerPlayer player, ServerLevel level) {
-    handleProviderOpen(provider, player, null, true);
+    if (provider.canDecay() && LootrAPI.isDecayed(provider)) {
+      handleProviderOpen(provider, player, null, true);
+      return;
+    }
     ILootrInventory inventory = getInventory(provider, player, provider.getDefaultFiller(), null);
     provider.setHasBeenOpened(true);
     if (inventory != null) {
