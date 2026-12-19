@@ -31,8 +31,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -138,7 +138,7 @@ public interface ILootrInfo {
   // exists for backwards compatibility with "simple"
   // implementations.
   @Deprecated
-  default boolean isEntity () {
+  default boolean isEntity() {
     ILootrType type = getInfoNewType();
     if (type == null) {
       return false;
@@ -181,20 +181,20 @@ public interface ILootrInfo {
   @Nullable
   NonNullList<ItemStack> getInfoReferenceInventory();
 
-  default void setInfoReferenceInventory (NonNullList<ItemStack> reference) {
+  default void setInfoReferenceInventory(NonNullList<ItemStack> reference) {
     throw new NotImplementedException(this + " does not declare setInfoReferenceInventory.");
   }
 
-  default boolean canPlayerOpen (ServerPlayer player) {
+  default boolean canPlayerOpen(ServerPlayer player) {
     return true;
   }
 
-  default void informPlayerCannotOpen (ServerPlayer player) {
+  default void informPlayerCannotOpen(ServerPlayer player) {
   }
 
   boolean isInfoReferenceInventory();
 
-  default boolean isInfoReferenceInventoryInternal (boolean isReferenceInventory) {
+  default boolean isInfoReferenceInventoryInternal(boolean isReferenceInventory) {
     if (isReferenceInventory && getInfoLootTable() != null) {
       LootrAPI.LOG.error("Lootr container {} at {} in {} has both a loot table and a custom inventory. This is not supported and may cause issues.", this, getInfoPos(), getInfoDimension());
     }
@@ -327,7 +327,9 @@ public interface ILootrInfo {
     if (tag.contains("reference") && tag.contains("referenceSize")) {
       reference = NonNullList.withSize(tag.getInt("referenceSize"), ItemStack.EMPTY);
       ContainerHelper.loadAllItems(tag.getCompound("reference"), reference, provider);
-      type = BuiltInLootrTypes.INVENTORY;
+      if (type == null) {
+        type = BuiltInLootrTypes.INVENTORY;
+      }
     }
 
     ResourceKey<LootTable> table = null;
@@ -348,5 +350,17 @@ public interface ILootrInfo {
   enum LootrInfoType {
     CONTAINER_BLOCK_ENTITY,
     CONTAINER_ENTITY;
+  }
+
+  static boolean areEqual(ILootrInfo first, ILootrInfo second) {
+    return first.getInfoLootSeed() == second.getInfoLootSeed()
+        && first.getInfoContainerSize() == second.getInfoContainerSize()
+        && first.getInfoUUID().equals(second.getInfoUUID())
+        && first.getInfoPos().equals(second.getInfoPos())
+        && Objects.equals(first.getInfoDisplayName(), second.getInfoDisplayName())
+        && Objects.equals(first.getInfoNewType(), second.getInfoNewType())
+        && first.getInfoDimension().equals(second.getInfoDimension())
+        && Objects.equals(first.getInfoLootTable(), second.getInfoLootTable())
+        && Objects.equals(first.getInfoReferenceInventory(), second.getInfoReferenceInventory());
   }
 }
