@@ -18,28 +18,35 @@ import java.util.UUID;
  * <br />
  * It is specifically used to store data in `LootrSavedData`.
  */
-public record BaseLootrInfo(@Deprecated @Nullable LootrBlockType blockType,
-                            @Deprecated @Nullable LootrInfoType infoType, @Nullable ILootrType type, UUID uuid,
+public record BaseLootrInfo(ILootrType type, UUID uuid,
                             String cachedKey, BlockPos pos, @Nullable Component name, ResourceKey<Level> dimension,
                             int containerSize, NonNullList<ItemStack> customInventory, ResourceKey<LootTable> table,
                             long seed) implements ILootrInfo {
-  @SuppressWarnings("deprecation")
   public static BaseLootrInfo copy(ILootrInfo info) {
-    return new BaseLootrInfo(info.getInfoBlockType(), info.getInfoType(), info.getInfoNewType(), info.getInfoUUID(), info.getInfoKey(), info.getInfoPos(), info.getInfoDisplayName(), info.getInfoDimension(), info.getInfoContainerSize(), info.getInfoReferenceInventory(), info.getInfoLootTable(), info.getInfoLootSeed());
+    if (info.getInfoNewType() == null) {
+      // TODO: handle this
+      // It's possible when a mod exists that hasn't updated
+      if (info.getInfoBlockType() != null) {
+
+      } else if (info.getInfoType() != null) {
+
+      }
+    }
+    return new BaseLootrInfo(info.getInfoNewType(), info.getInfoUUID(), info.getInfoKey(), info.getInfoPos(), info.getInfoDisplayName(), info.getInfoDimension(), info.getInfoContainerSize(), info.getInfoReferenceInventory(), info.getInfoLootTable(), info.getInfoLootSeed());
   }
 
   @Override
   @Deprecated
   @Nullable
   public LootrBlockType getInfoBlockType() {
-    return blockType();
+    return null;
   }
 
   @Override
   @Deprecated
   @Nullable
   public LootrInfoType getInfoType() {
-    return infoType();
+    return null;
   }
 
   @Override
