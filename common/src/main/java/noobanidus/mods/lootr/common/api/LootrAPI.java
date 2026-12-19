@@ -667,10 +667,14 @@ public class LootrAPI {
   public static void closeContainers(BlockEntity blockEntity, CloseReason reason) {
     Level level = blockEntity.getLevel();
 
-    if (level == null || !(blockEntity instanceof Container container) || level.isClientSide()) {
+    if (level == null || !(blockEntity instanceof Container container)) {
       return;
     }
 
+    closeContainers(container, level, new AABB(blockEntity.getBlockPos()).inflate(8.5), reason);
+  }
+
+  public static void closeContainers (Container container, Level level, AABB aabb, CloseReason reason) {
     if (container.equals(closingContainer)) {
       return;
     }
@@ -740,6 +744,21 @@ public class LootrAPI {
       }
     } finally {
       closingId = null;
+    }
+  }
+
+  public enum CloseReason {
+    CONVERT(Component.translatable("lootr.message.emergency_conversion")),
+    REFRESH(Component.translatable("lootr.message.refresh_close"));
+
+    private final Component message;
+
+    CloseReason(Component message) {
+      this.message = message;
+    }
+
+    public Component getMessage() {
+      return message;
     }
   }
 
