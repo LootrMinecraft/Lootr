@@ -126,7 +126,6 @@
   "lootr.message.decayed": "Разлагающийся контейнер рассыпается от вашего прикосновения.",
   "lootr.message.emergency_conversion": "Контейнер, который вы только что открыли, превратился в контейнер с добычей!",
   "lootr.message.invalid_table": "Ошибка в моде [%s], а не в Lootr. Таблица добычи для этого контейнера [%s] не существует или не может быть загружена. Пожалуйста, сообщите об этом автору мода, а не в Lootr.",
-  "lootr.message.refresh_close": "The container you had open was refreshed!",
   "lootr.message.refresh_in": "Этот контейнер обновит своё содержимое через %s секунд.",
   "lootr.message.refresh_start": "Контейнер обновится с новым содержимым через %s секунд.",
   "lootr.message.refreshed": "Содержимое контейнера обновляется от вашего прикосновения.",
