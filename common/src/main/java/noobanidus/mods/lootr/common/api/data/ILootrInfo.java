@@ -346,7 +346,7 @@ public interface ILootrInfo {
   }
 
   @Nullable
-  static ILootrType resolveNewType (ILootrInfo info) {
+  static ILootrType resolveNewType(ILootrInfo info) {
     return resolveNewType(info.getInfoNewType(), info.getInfoBlockType(), info.getInfoType());
   }
 
@@ -377,11 +377,10 @@ public interface ILootrInfo {
         && first.getInfoUUID().equals(second.getInfoUUID())
         && first.getInfoPos().equals(second.getInfoPos())
         && Objects.equals(first.getInfoDisplayName(), second.getInfoDisplayName())
-        && Objects.equals(first.getInfoNewType(), second.getInfoNewType())
         && first.getInfoDimension().equals(second.getInfoDimension())
         && Objects.equals(first.getInfoLootTable(), second.getInfoLootTable())
         && (first.getInfoLootTable() == null || first.getInfoLootSeed() == second.getInfoLootSeed())
         && Objects.equals(first.getInfoReferenceInventory(), second.getInfoReferenceInventory())
-        && Objects.equals(ILootrInfo.resolveNewType(first), ILootrInfo.resolveNewType(second));
+        && (Objects.equals(ILootrInfo.resolveNewType(first), ILootrInfo.resolveNewType(second)) || Objects.equals(first.getInfoNewType(), second.getInfoNewType()));
   }
 }
