@@ -18,7 +18,7 @@ import java.util.UUID;
  * <br />
  * It is specifically used to store data in `LootrSavedData`.
  */
-public record BaseLootrInfo(ILootrType type, UUID uuid,
+public record BaseLootrInfo(@Nullable ILootrType type, UUID uuid,
                             String cachedKey, BlockPos pos, @Nullable Component name, ResourceKey<Level> dimension,
                             int containerSize, NonNullList<ItemStack> customInventory, ResourceKey<LootTable> table,
                             long seed) implements ILootrInfo {
@@ -42,7 +42,7 @@ public record BaseLootrInfo(ILootrType type, UUID uuid,
 
   @Deprecated
   @Nullable
-  public LootrBlockType blockType () {
+  public LootrBlockType blockType() {
     return null;
   }
 
@@ -55,10 +55,9 @@ public record BaseLootrInfo(ILootrType type, UUID uuid,
 
   @Deprecated
   @Nullable
-  public LootrInfoType infoType () {
+  public LootrInfoType infoType() {
     return null;
   }
-
 
   @Override
   @Nullable
