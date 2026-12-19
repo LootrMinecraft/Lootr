@@ -126,6 +126,7 @@
   "lootr.message.decayed": "衰败的容器在你的接触后碎了！",
   "lootr.message.emergency_conversion": "你刚刚打开的容器已转换成Lootr容器！",
   "lootr.message.invalid_table": "模组[%s]（而不是Lootr）错误！容器[%s]的战利品表不存在或无法加载。请将其报告给模组作者而不是Lootr。",
+  "lootr.message.refresh_close": "The container you had open was refreshed!",
   "lootr.message.refresh_in": "这个容器将在%s秒内刷新里面的物品。",
   "lootr.message.refresh_start": "容器将在%s秒后用新的物品进行刷新！",
   "lootr.message.refreshed": "容器中的物品在你接触后被刷新！",
