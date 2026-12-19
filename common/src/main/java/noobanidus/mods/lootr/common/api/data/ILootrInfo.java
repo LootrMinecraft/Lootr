@@ -287,7 +287,7 @@ public interface ILootrInfo {
     }
   }
 
-  static ILootrInfo loadInfoFromTag(CompoundTag tag, HolderLookup.Provider provider) {
+  static BaseLootrInfo loadInfoFromTag(CompoundTag tag, HolderLookup.Provider provider) {
     ILootrType type = null;
 
     if (tag.contains("newType", CompoundTag.TAG_STRING)) {
