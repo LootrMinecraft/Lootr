@@ -21,7 +21,7 @@ public class TagChecker {
 
     if (server != null) {
       var packs = server.getWorldData().getDataConfiguration().dataPacks().getEnabled();
-      packEnabled = packs.contains("lootr:lootr_no_suspicious_blocks") || packs.contains("mod/lootr:datapacks/lootr_no_advancements") ||  packs.contains("lootr:lootr_no_decorated_pots");
+      packEnabled = packs.contains("mod/lootr:datapacks/lootr_no_suspicious_blocks") || packs.contains("mod/lootr:datapacks/lootr_no_advancements") ||  packs.contains("mod/lootr:datapacks/lootr_no_decorated_pots");
     } else {
       // If there's no server this is being fired on the client thread and we don't care about the tags here
       return;
