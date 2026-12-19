@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("DeprecatedIsStillUsed")
 public class BuiltInLootrTypes {
+  // TODO: These can use LootrConstants instead
   public static final String TYPE_CHEST = LootrAPI.rl("chest").toString();
   public static final String TYPE_TRAPPED_CHEST = LootrAPI.rl("trapped_chest").toString();
   public static final String TYPE_BARREL = LootrAPI.rl("barrel").toString();

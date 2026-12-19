@@ -345,6 +345,27 @@ public interface ILootrInfo {
     return new BaseLootrInfo(type, uuid, ILootrInfo.generateInfoKey(uuid), pos, name, dimension, size, reference, table, seed);
   }
 
+  @Nullable
+  static ILootrType resolveNewType (ILootrInfo info) {
+    return resolveNewType(info.getInfoNewType(), info.getInfoBlockType(), info.getInfoType());
+  }
+
+  @Nullable
+  static ILootrType resolveNewType(@Nullable ILootrType currentType, @Nullable LootrBlockType oldInfoBlockType, @Nullable ILootrInfo.LootrInfoType oldInfoType) {
+    if (currentType != null) {
+      return currentType;
+    }
+
+    if (oldInfoBlockType != null) {
+      return BuiltInLootrTypes.fromLegacy(oldInfoBlockType);
+    }
+    if (oldInfoType != null) {
+      return oldInfoType == LootrInfoType.CONTAINER_ENTITY ? BuiltInLootrTypes.MINECART : BuiltInLootrTypes.CHEST;
+    }
+
+    return null;
+  }
+
   @Deprecated
   enum LootrInfoType {
     CONTAINER_BLOCK_ENTITY,
@@ -352,14 +373,14 @@ public interface ILootrInfo {
   }
 
   static boolean areEqual(ILootrInfo first, ILootrInfo second) {
-    return first.getInfoLootSeed() == second.getInfoLootSeed()
-        && first.getInfoContainerSize() == second.getInfoContainerSize()
+    return first.getInfoContainerSize() == second.getInfoContainerSize()
         && first.getInfoUUID().equals(second.getInfoUUID())
         && first.getInfoPos().equals(second.getInfoPos())
         && Objects.equals(first.getInfoDisplayName(), second.getInfoDisplayName())
         && Objects.equals(first.getInfoNewType(), second.getInfoNewType())
         && first.getInfoDimension().equals(second.getInfoDimension())
         && Objects.equals(first.getInfoLootTable(), second.getInfoLootTable())
+        && (first.getInfoLootTable() == null || first.getInfoLootSeed() == second.getInfoLootSeed())
         && Objects.equals(first.getInfoReferenceInventory(), second.getInfoReferenceInventory());
   }
 }

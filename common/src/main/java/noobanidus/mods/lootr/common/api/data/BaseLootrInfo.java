@@ -22,17 +22,15 @@ public record BaseLootrInfo(ILootrType type, UUID uuid,
                             String cachedKey, BlockPos pos, @Nullable Component name, ResourceKey<Level> dimension,
                             int containerSize, NonNullList<ItemStack> customInventory, ResourceKey<LootTable> table,
                             long seed) implements ILootrInfo {
+
+  @SuppressWarnings("deprecation")
+  public BaseLootrInfo(@Nullable LootrBlockType infoBlockType, @Nullable ILootrInfo.LootrInfoType infoType, @Nullable ILootrType infoNewType, @NotNull UUID infoUUID, String infoKey, @NotNull BlockPos infoPos, @Nullable Component infoDisplayName, @NotNull ResourceKey<Level> infoDimension, int infoContainerSize, @Nullable NonNullList<ItemStack> infoReferenceInventory, @Nullable ResourceKey<LootTable> infoLootTable, long infoLootSeed) {
+    this(ILootrInfo.resolveNewType(infoNewType, infoBlockType, infoType), infoUUID, infoKey, infoPos, infoDisplayName, infoDimension, infoContainerSize, infoReferenceInventory, infoLootTable, infoLootSeed);
+  }
+
+  @SuppressWarnings("deprecation")
   public static BaseLootrInfo copy(ILootrInfo info) {
-    if (info.getInfoNewType() == null) {
-      // TODO: handle this
-      // It's possible when a mod exists that hasn't updated
-      if (info.getInfoBlockType() != null) {
-
-      } else if (info.getInfoType() != null) {
-
-      }
-    }
-    return new BaseLootrInfo(info.getInfoNewType(), info.getInfoUUID(), info.getInfoKey(), info.getInfoPos(), info.getInfoDisplayName(), info.getInfoDimension(), info.getInfoContainerSize(), info.getInfoReferenceInventory(), info.getInfoLootTable(), info.getInfoLootSeed());
+    return new BaseLootrInfo(info.getInfoBlockType(), info.getInfoType(), info.getInfoNewType(), info.getInfoUUID(), info.getInfoKey(), info.getInfoPos(), info.getInfoDisplayName(), info.getInfoDimension(), info.getInfoContainerSize(), info.getInfoReferenceInventory(), info.getInfoLootTable(), info.getInfoLootSeed());
   }
 
   @Override
@@ -42,12 +40,25 @@ public record BaseLootrInfo(ILootrType type, UUID uuid,
     return null;
   }
 
+  @Deprecated
+  @Nullable
+  public LootrBlockType blockType () {
+    return null;
+  }
+
   @Override
   @Deprecated
   @Nullable
   public LootrInfoType getInfoType() {
     return null;
   }
+
+  @Deprecated
+  @Nullable
+  public LootrInfoType infoType () {
+    return null;
+  }
+
 
   @Override
   @Nullable
