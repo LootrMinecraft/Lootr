@@ -381,6 +381,6 @@ public interface ILootrInfo {
         && Objects.equals(first.getInfoLootTable(), second.getInfoLootTable())
         && (first.getInfoLootTable() == null || first.getInfoLootSeed() == second.getInfoLootSeed())
         && Objects.equals(first.getInfoReferenceInventory(), second.getInfoReferenceInventory())
-        && (Objects.equals(ILootrInfo.resolveNewType(first), ILootrInfo.resolveNewType(second)) || Objects.equals(first.getInfoNewType(), second.getInfoNewType()));
+        && Objects.equals(ILootrInfo.resolveNewType(first), ILootrInfo.resolveNewType(second));
   }
 }
