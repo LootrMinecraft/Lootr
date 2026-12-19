@@ -75,10 +75,6 @@ public record BaseLootrInfo(@Deprecated @Nullable LootrBlockType blockType,
 
   @Override
   public Component getInfoDisplayName() {
-    if (name == null) {
-      return Component.empty();
-    }
-
     return name;
   }
 
