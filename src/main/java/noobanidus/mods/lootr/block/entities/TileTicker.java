@@ -171,7 +171,6 @@ public class TileTicker {
         CompoundTag oldData = be.getPersistentData();
         LockCode oldCode = be.lockKey;
 
-        level.destroyBlock(entry.getPosition(), false);
         level.setBlock(entry.getPosition(), replacement, 2);
         blockEntity = level.getBlockEntity(entry.getPosition());
         if (blockEntity instanceof RandomizableContainerBlockEntity baseEntity) {
