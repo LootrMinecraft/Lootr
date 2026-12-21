@@ -31,7 +31,7 @@ public interface ILootrBlockEntity extends ILootrInfoProvider {
   }
 
   /**
-   * @return It is actually possible for addon-associated block entities to not have a loot table associated with them, meaning they function as a "normal" container. This will never actually happen with Lootr containers, however it should always be checked.
+   * @return Item frames don't necessarily have a loot table!
    */
   default boolean hasLootTable () {
     return getInfoLootTable() != null;
