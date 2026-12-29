@@ -13,7 +13,7 @@
     "sources": "https://github.com/noobanidus/Lootr/tree/fabric-1.19.4",
     "issues": "https://github.com/noobanidus/Lootr/issues"
   },
-  "license": "MIT License",
+  "license": "ARR",
   "icon": "icon.png",
   "environment": "*",
   "entrypoints": {

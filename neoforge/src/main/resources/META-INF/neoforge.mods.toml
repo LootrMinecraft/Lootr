@@ -1,7 +1,7 @@
 modLoader="javafml" 
 loaderVersion="[2,)"
 issueTrackerURL="https://github.com/noobanidus/Lootr/issues"
-license="https://github.com/noobanidus/Lootr/blob/1.16/LICENSE"
+license="ARR"
 [[mods]]
     modId="lootr"
     version="${version}"
