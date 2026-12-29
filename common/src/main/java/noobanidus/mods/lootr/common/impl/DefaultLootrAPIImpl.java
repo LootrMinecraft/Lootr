@@ -402,7 +402,7 @@ public abstract class DefaultLootrAPIImpl implements ILootrAPI {
 
   @Override
   public int getTickDelay() {
-    return LootrCommonConfig.Conversion.tickDelay;
+    return Math.max(0, LootrCommonConfig.Conversion.tickDelay);
   }
 
   @Override

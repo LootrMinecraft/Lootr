@@ -412,7 +412,7 @@ public interface ILootrAPI {
       return;
     }
 
-    if (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + instance.getRandomOffset()) == 0) {
+    if (LootrAPI.getTickDelay() == 0 || (LootrAPI.getCurrentTicks() % (LootrAPI.getTickDelay() + instance.getRandomOffset()) == 0)) {
       if (LootrAPI.isAnythingDecaying() && instance.canDecay() && instance.hasBeenOpened() && (LootrAPI.shouldPerformDecayWhileTicking() || LootrAPI.shouldStartDecayWhileTicking())) {
         var store = LootrAPI.getData(instance);
         if (store == null) {
