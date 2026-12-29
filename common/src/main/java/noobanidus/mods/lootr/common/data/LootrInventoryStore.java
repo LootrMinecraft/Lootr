@@ -269,14 +269,6 @@ public class LootrInventoryStore implements ILootrInventoryStore {
     return hasInventories;
   }
 
-  public boolean canBeCulled() {
-    if (!inventories.isEmpty()) {
-      return false;
-    }
-
-    return !hasInventories();
-  }
-
   @Override
   public boolean clearInventories(UUID id) {
     if (inventories.remove(id) != null) {
