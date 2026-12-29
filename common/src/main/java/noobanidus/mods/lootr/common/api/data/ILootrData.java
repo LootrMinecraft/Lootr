@@ -25,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -112,7 +113,7 @@ public interface ILootrData extends IKeyedData {
   default void informPlayerCannotOpen(ServerPlayer player) {
   }
 
-  default boolean isDataReferenceInventoryInternal (boolean isReferenceInventory) {
+  default boolean isDataReferenceInventoryInternal(boolean isReferenceInventory) {
     if (isReferenceInventory && getDataLootTable() != null) {
       LootrAPI.LOG.error("Lootr container {} at {} in {} has both a loot table and a custom inventory. This is not supported and may cause issues.", this, getDataPos(), getDataDimension());
     }
@@ -150,4 +151,17 @@ public interface ILootrData extends IKeyedData {
           info.getDataLootTable() != null ? Optional.of(info.getDataLootSeed()) : Optional.empty()
       )
   ).apply(instance, BaseLootrData::new));
+
+  static boolean areEqual(ILootrData first, ILootrData second) {
+    return first.getDataLootSeed() == second.getDataLootSeed()
+        && first.getDataType().equals(second.getDataType())
+        && first.getDataId().equals(second.getDataId())
+        && first.getDataIdentifier().equals(second.getDataIdentifier())
+        && first.getDataPos().equals(second.getDataPos())
+        && Objects.equals(first.getDataDisplayName(), second.getDataDimension())
+        && first.getDataDimension().equals(second.getDataDimension())
+        && first.getDataContainerSize() == second.getDataContainerSize()
+        && Objects.equals(first.getDataReferenceInventory(), second.getDataReferenceInventory())
+        && Objects.equals(first.getDataLootTable(), second.getDataLootTable());
+  }
 }
