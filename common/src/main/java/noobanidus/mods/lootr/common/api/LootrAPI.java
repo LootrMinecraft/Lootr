@@ -17,6 +17,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -32,6 +33,7 @@ import noobanidus.mods.lootr.common.api.config.ResistanceMode;
 import noobanidus.mods.lootr.common.api.config.SaveMode;
 import noobanidus.mods.lootr.common.api.config.SyncedConfig;
 import noobanidus.mods.lootr.common.api.data.ILootrContainerInstance;
+import noobanidus.mods.lootr.common.api.data.ILootrData;
 import noobanidus.mods.lootr.common.api.data.ILootrInventoryStore;
 import noobanidus.mods.lootr.common.api.data.blockentity.ILootrBlockEntity;
 import noobanidus.mods.lootr.common.api.data.entity.ILootrEntity;
@@ -538,7 +540,12 @@ public final class LootrAPI {
 
   private static Container closingContainer = null;
 
-  public static void closeContainers (BlockEntity blockEntity) {
+  @Deprecated
+  public static void closeContainers(BlockEntity blockEntity) {
+    closeContainers(blockEntity, CloseReason.CONVERT);
+  }
+
+  public static void closeContainers(BlockEntity blockEntity, CloseReason reason) {
     if (!(blockEntity instanceof Container container)) {
       return;
     }
@@ -549,15 +556,58 @@ public final class LootrAPI {
 
     closingContainer = container;
 
-    for (ContainerUser user : container.getEntitiesWithContainerOpen()) {
-      if (user instanceof ServerPlayer player) {
-        player.closeContainer();
-        player.sendOverlayMessage(Component.translatable("lootr.message.emergency_conversion"));
-        LootrRegistry.getTrapdoorTrigger().trigger(player);
+    try {
+      for (ContainerUser user : container.getEntitiesWithContainerOpen()) {
+        if (user instanceof ServerPlayer player) {
+          player.closeContainer();
+          player.sendOverlayMessage(reason.getMessage());
+          reason.trigger(player);
+        }
       }
+    } finally {
+      closingContainer = null;
+    }
+  }
+
+  private static UUID closingId = null;
+
+  public static void closeContainers(ILootrData instance, CloseReason reason) {
+    Level level = instance.getDataLevel();
+
+    if (level == null || level.isClientSide()) {
+      return;
     }
 
-    closingContainer = null;
+    var id = instance.getDataId();
+
+    if (id.equals(closingId)) {
+      return;
+    }
+
+    List<Player> players = List.copyOf(level.players());
+
+    closingId = id;
+
+    try {
+      for (Player player : players) {
+        if (!player.hasContainerOpen() || !(player instanceof ServerPlayer sPlayer)) {
+          continue;
+        }
+
+        for (Slot slot : player.containerMenu.slots) {
+          if (slot.container instanceof ILootrContainerInstance playerInstance) {
+            if (id.equals(playerInstance.getDataId())) {
+              sPlayer.closeContainer();
+              sPlayer.sendOverlayMessage(reason.getMessage());
+              reason.trigger(sPlayer);
+            }
+          }
+        }
+      }
+
+    } finally {
+      closingId = null;
+    }
   }
 
   public static ResistanceMode getBlastResistanceMode() {
@@ -604,19 +654,19 @@ public final class LootrAPI {
     return INSTANCE.gatherProblematicLootTables();
   }
 
-  public static SyncedConfig getSyncedConfig () {
-    return INSTANCE.getSyncedConfig ();
+  public static SyncedConfig getSyncedConfig() {
+    return INSTANCE.getSyncedConfig();
   }
 
-  public static boolean shouldDisplayRefreshParticles () {
+  public static boolean shouldDisplayRefreshParticles() {
     return INSTANCE.shouldDisplayRefreshParticles();
   }
 
-  public static boolean shouldDisplayDecayParticles () {
+  public static boolean shouldDisplayDecayParticles() {
     return INSTANCE.shouldDisplayDecayParticles();
   }
 
-  public static boolean shouldDisplayToasts () {
+  public static boolean shouldDisplayToasts() {
     return INSTANCE.shouldDisplayToasts();
   }
 }

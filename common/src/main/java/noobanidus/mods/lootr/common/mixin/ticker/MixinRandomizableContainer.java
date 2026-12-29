@@ -9,6 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
+import noobanidus.mods.lootr.common.api.CloseReason;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.data.blockentity.ILootrBlockEntity;
 import noobanidus.mods.lootr.common.block.entity.BlockEntityTicker;
@@ -31,7 +32,7 @@ public interface MixinRandomizableContainer {
     original.call(instance, l);
     if (instance.getLevel() != null && !instance.getLevel()
         .isClientSide() && instance instanceof BlockEntity blockEntity && !(instance instanceof ILootrBlockEntity) && !(LootrAPI.wrapBlockEntity(blockEntity) instanceof ILootrBlockEntity)) {
-      LootrAPI.closeContainers(blockEntity);
+      LootrAPI.closeContainers(blockEntity, CloseReason.CONVERT);
       BlockEntityTicker.addEntity(blockEntity, blockEntity.getLevel(), ChunkPos.containing(blockEntity.getBlockPos()));
     }
   }
@@ -41,7 +42,7 @@ public interface MixinRandomizableContainer {
     original.call(instance, table);
     if (table != null && instance.getLevel() != null && !instance.getLevel()
         .isClientSide() && instance instanceof BlockEntity blockEntity && !(instance instanceof ILootrBlockEntity) && !(LootrAPI.wrapBlockEntity(blockEntity) instanceof ILootrBlockEntity)) {
-      LootrAPI.closeContainers(blockEntity);
+      LootrAPI.closeContainers(blockEntity, CloseReason.CONVERT);
       BlockEntityTicker.addEntity(blockEntity, blockEntity.getLevel(), ChunkPos.containing(blockEntity.getBlockPos()));
     }
   }
@@ -51,7 +52,7 @@ public interface MixinRandomizableContainer {
   default void lootr$unpackLootTable(Player player, CallbackInfo ci) {
     if (this instanceof BlockEntity blockEntity) {
       if (BlockEntityTicker.isValidEntityFull(blockEntity)) {
-        LootrAPI.closeContainers(blockEntity);
+        LootrAPI.closeContainers(blockEntity, CloseReason.CONVERT);
         BlockEntityTicker.addEntity(blockEntity, blockEntity.getLevel(), ChunkPos.containing(blockEntity.getBlockPos()));
         ci.cancel();
       }

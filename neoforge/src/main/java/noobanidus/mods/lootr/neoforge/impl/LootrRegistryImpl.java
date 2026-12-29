@@ -9,10 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import noobanidus.mods.lootr.common.api.interfaces.advancement.IAdvancementTrigger;
-import noobanidus.mods.lootr.common.api.interfaces.advancement.IContainerTrigger;
-import noobanidus.mods.lootr.common.api.interfaces.advancement.ILootedStatTrigger;
-import noobanidus.mods.lootr.common.api.interfaces.advancement.ITrapdoorTrigger;
+import noobanidus.mods.lootr.common.api.interfaces.advancement.*;
 import noobanidus.mods.lootr.common.api.interfaces.lootr.ILootrRegistry;
 import noobanidus.mods.lootr.common.api.particle.ParticleColorOption;
 import noobanidus.mods.lootr.neoforge.init.*;
@@ -272,7 +269,7 @@ public class LootrRegistryImpl implements ILootrRegistry {
   }
 
   @Override
-  public ITrapdoorTrigger getTrapdoorTrigger() {
+  public IPlayerTrigger getTrapdoorTrigger() {
     return ModAdvancements.ESCAPE_HATCH.get();
   }
 

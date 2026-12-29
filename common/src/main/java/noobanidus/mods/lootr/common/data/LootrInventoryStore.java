@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import noobanidus.mods.lootr.common.api.CloseReason;
 import noobanidus.mods.lootr.common.api.LootrAPI;
 import noobanidus.mods.lootr.common.api.data.ILootrContainerInstance;
 import noobanidus.mods.lootr.common.api.data.ILootrData;
@@ -260,6 +261,7 @@ public class LootrInventoryStore implements ILootrInventoryStore {
     inventories.clear();
     hasInventories = false;
     refreshTime = -1;
+    LootrAPI.closeContainers(getData(), CloseReason.REFRESH);
     markInstanceChanged();
   }
 
