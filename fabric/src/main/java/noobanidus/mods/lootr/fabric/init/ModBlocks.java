@@ -19,7 +19,7 @@ public class ModBlocks {
   public static final Block TROPHY = new TrophyBlock(LootrConstants.BlockProperties.TROPHY);
   public static final LootrShulkerBoxBlock SHULKER_BOX = new LootrShulkerBoxBlock(LootrConstants.BlockProperties.SHULKER_BOX);
 
-  public static final LootrBrushableBlock SUSPICIOUS_SAND = new LootrBrushableBlock(Blocks.SAND, ((BrushableBlock) Blocks.SUSPICIOUS_SAND).getBrushSound(), ((BrushableBlock) Blocks.SUSPICIOUS_GRAVEL).getBrushCompletedSound(), LootrConstants.BlockProperties.SUSPICIOUS_SAND);
+  public static final LootrBrushableBlock SUSPICIOUS_SAND = new LootrBrushableBlock(Blocks.SAND, ((BrushableBlock) Blocks.SUSPICIOUS_SAND).getBrushSound(), ((BrushableBlock) Blocks.SUSPICIOUS_SAND).getBrushCompletedSound(), LootrConstants.BlockProperties.SUSPICIOUS_SAND);
   public static final LootrBrushableBlock SUSPICIOUS_GRAVEL = new LootrBrushableBlock(Blocks.GRAVEL, ((BrushableBlock) Blocks.SUSPICIOUS_GRAVEL).getBrushSound(), ((BrushableBlock) Blocks.SUSPICIOUS_GRAVEL).getBrushCompletedSound(), LootrConstants.BlockProperties.SUSPICIOUS_GRAVEL);
 
   public static final LootrDecoratedPotBlock DECORATED_POT = new LootrDecoratedPotBlock(LootrConstants.BlockProperties.DECORATED_POT);
