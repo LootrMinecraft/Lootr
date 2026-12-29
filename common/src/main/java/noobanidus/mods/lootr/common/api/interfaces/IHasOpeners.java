@@ -51,6 +51,10 @@ public interface IHasOpeners extends IMarkChanged {
   }
 
   default boolean hasVisualOpened(Player player) {
+    if (player.level().isClientSide()) {
+      LootrAPI.LOG.error("hasVisualOpened was called on the client-side!");
+    }
+
     Set<UUID> openers = getVisualOpeners();
     if (openers == null) {
       return false;
