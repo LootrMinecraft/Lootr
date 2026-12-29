@@ -132,7 +132,7 @@ public interface ILootrData extends IKeyedData {
     return NonNullList.withSize(getDataContainerSize(), ItemStack.EMPTY);
   }
 
-  Codec<ILootrData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+  Codec<BaseLootrData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
       ILootrType.CODEC.fieldOf("type").forGetter(ILootrData::getDataType),
       UUIDUtil.CODEC.fieldOf("uuid").forGetter(ILootrData::getDataId),
       Identifier.CODEC.fieldOf("identifier").forGetter(ILootrData::getDataIdentifier),

@@ -39,7 +39,7 @@ public class LootrInventoryStore implements ILootrInventoryStore {
   private long refreshTime = -1;
 
   private boolean hasInventories;
-  private ILootrData info;
+  private BaseLootrData info;
   private final Map<UUID, LootrInventory> inventories = new HashMap<>();
   private final Set<UUID> openers = new ObjectOpenHashSet<>();
   private final Set<UUID> actualOpeners = new ObjectOpenHashSet<>();
@@ -51,14 +51,18 @@ public class LootrInventoryStore implements ILootrInventoryStore {
   }
 
   public LootrInventoryStore(ILootrData info, boolean noCopy) {
-    if (noCopy) {
-      this.info = info;
+    if (noCopy && info instanceof BaseLootrData baseInfo) {
+      this.info = baseInfo;
+    } else if (noCopy) {
+      this.info = BaseLootrData.copy(info);
+      LootrAPI.LOG.error("Incoming info for {} (at {} in {}) was flagged for 'no copy' but type was unexpectedly {}. Copy was created.", info.getDataId(), info.getDataPos(), info.getDataDimension()
+          .identifier(), info.getClass().getTypeName());
     } else {
       this.info = BaseLootrData.copy(info);
     }
   }
 
-  private LootrInventoryStore(boolean hasInventories, ILootrData info, Map<UUID, LootrInventory> map, Set<UUID> openers, Set<UUID> actualOpeners, long decayTime, long refreshTime) {
+  private LootrInventoryStore(boolean hasInventories, BaseLootrData info, Map<UUID, LootrInventory> map, Set<UUID> openers, Set<UUID> actualOpeners, long decayTime, long refreshTime) {
     this.hasInventories = hasInventories;
     this.info = info;
     this.inventories.putAll(map);
@@ -241,10 +245,9 @@ public class LootrInventoryStore implements ILootrInventoryStore {
 
   @Override
   public void update(ILootrData info) {
-    BaseLootrData infoCopy = BaseLootrData.copy(info);
-    if (!infoCopy.equals(this.info)) {
+    if (!ILootrData.areEqual(info, this.info)) {
+      this.info = BaseLootrData.copy(info);
       markInstanceChanged();
-      this.info = infoCopy;
     }
   }
 
