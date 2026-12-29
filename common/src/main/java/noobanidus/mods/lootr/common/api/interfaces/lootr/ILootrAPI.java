@@ -476,7 +476,7 @@ public interface ILootrAPI {
 
     PlayerContext context = ClientHooks.getPlayerContext();
 
-    if (LootrAPI.shouldDisplayRefreshParticles() && type.canRefresh() && instance.isClientRefreshing() && instance.hasVisualOpened(context.player())) {
+    if (LootrAPI.shouldDisplayRefreshParticles() && type.canRefresh() && instance.isClientRefreshing() && instance.hasClientOpened(context.player())) {
       ClientHooks.performRefreshParticles(instance);
     }
 
