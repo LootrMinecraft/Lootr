@@ -37,7 +37,7 @@ public record LootCount(List<Operation> operations) implements LootItemCondition
     if (incomingPos == null) {
       return false;
     }
-    BlockPos position = new BlockPos((int) incomingPos.x, (int) incomingPos.y, (int) incomingPos.z);
+    BlockPos position = BlockPos.containing(incomingPos);
     BlockEntity blockEntity = lootContext.getLevel().getBlockEntity(position);
     ILootrBlockEntity ibe = LootrAPI.wrapBlockEntity(blockEntity);
     if (ibe != null && ibe.hasLootTable()) {
